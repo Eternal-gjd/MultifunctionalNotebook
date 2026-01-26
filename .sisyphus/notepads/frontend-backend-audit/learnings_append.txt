@@ -1,0 +1,25 @@
+
+---
+
+## ESLINT/PRETTIER FIXES (2026-01-25)
+
+**Task**: Fix lint violations in `app/components/finance/AccountManager.vue`
+
+**Approach**:
+1. Ran `npx prettier --write` to auto-fix formatting issues
+2. Ran `npx eslint --fix` to auto-correct attribute order
+3. Manually fixed `@typescript-eslint/no-explicit-any` warnings
+
+**Changes Made**:
+- Prettier: Multi-line attributes, proper closing tags
+- ESLint: Reordered 11 attribute violations (vue/attributes-order)
+- TypeScript: Defined `Account` interface, replaced all `any` types
+
+**Verification**:
+- `npx eslint components/finance/AccountManager.vue` exits 0
+- File now passes all lint checks
+
+**Key Learnings**:
+- Prettier handles formatting (line breaks, indentation)
+- ESLint --fix handles attribute order automatically
+- TypeScript type safety requires manual intervention (defining interfaces)

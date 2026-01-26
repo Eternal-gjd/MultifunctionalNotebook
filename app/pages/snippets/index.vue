@@ -1,0 +1,430 @@
+<template>
+  <div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold">文本片段</h1>
+      <p class="text-muted-foreground mt-1">常用文本快速复制</p>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="flex flex-col sm:flex-row gap-4 mb-6">
+      <div class="flex-1 flex gap-3">
+        <select v-model="selectedCategory" class="input w-48">
+          <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+        </select>
+        <select v-model="sortBy" class="input w-40">
+          <option value="createdAt">最近创建</option>
+          <option value="copyCount">最常使用</option>
+        </select>
+        <div class="relative flex-1">
+          <input
+            v-model="searchQuery"
+            type="text"
+            class="input w-full pl-10"
+            placeholder="搜索片段..."
+          />
+          <svg
+            class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </div>
+      </div>
+      <button class="btn-primary whitespace-nowrap" @click="openAddModal">
+        <svg
+          class="w-4 h-4 mr-2"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        新建片段
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div v-if="loading" class="flex justify-center py-12">
+      <div
+        class="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"
+      ></div>
+    </div>
+
+    <!-- Snippets grid -->
+    <div v-else-if="filteredSnippets.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        v-for="snippet in filteredSnippets"
+        :key="snippet.id"
+        class="card group overflow-hidden hover:shadow-lg transition-all duration-300"
+      >
+        <div class="p-4">
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex-1 min-w-0">
+              <h3 class="font-medium truncate">{{ snippet.title }}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs px-2 py-0.5 bg-muted rounded">{{ snippet.category }}</span>
+                <span
+                  v-if="snippet.copyCount > 0"
+                  class="text-xs text-muted-foreground flex items-center gap-1"
+                >
+                  <svg
+                    class="w-3 h-3"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  {{ snippet.copyCount }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Content preview -->
+          <div class="relative">
+            <pre
+              class="bg-muted/50 rounded-lg p-3 text-sm font-mono overflow-hidden max-h-32 text-muted-foreground"
+            ><code>{{ snippet.content }}</code></pre>
+            <div
+              class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-muted/50 to-transparent pointer-events-none"
+            ></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex items-center justify-between mt-4 pt-3 border-t border-border">
+            <span class="text-xs text-muted-foreground">
+              {{ formatDate(snippet.createdAt) }}
+            </span>
+
+            <div class="flex gap-1">
+              <button
+                class="btn-primary btn-sm"
+                :class="copiedId === snippet.id ? 'bg-green-600 hover:bg-green-600' : ''"
+                @click="copySnippet(snippet)"
+              >
+                <svg
+                  v-if="copiedId === snippet.id"
+                  class="w-4 h-4 mr-1"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <svg
+                  v-else
+                  class="w-4 h-4 mr-1"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                {{ copiedId === snippet.id ? '已复制' : '复制' }}
+              </button>
+              <button
+                class="p-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+                title="编辑"
+                @click="openEditModal(snippet)"
+              >
+                <svg
+                  class="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+              <button
+                class="p-2 rounded-lg text-destructive hover:bg-destructive/10 transition-colors"
+                title="删除"
+                @click="deleteSnippet(snippet)"
+              >
+                <svg
+                  class="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path
+                    d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div v-else class="text-center py-16">
+      <div class="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg
+          class="w-10 h-10 text-muted-foreground"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+      </div>
+      <h3 class="text-xl font-medium mb-2">暂无文本片段</h3>
+      <p class="text-muted-foreground mb-6">创建常用文本片段，一键快速复制</p>
+      <button class="btn-primary" @click="openAddModal">新建片段</button>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <Teleport to="body">
+      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="closeModal"></div>
+        <div
+          class="relative bg-card rounded-2xl shadow-2xl w-full max-w-lg p-6 animate-fade-in border border-border"
+        >
+          <h2 class="text-xl font-bold mb-6">{{ editingItem ? '编辑片段' : '新建片段' }}</h2>
+
+          <form class="space-y-4" @submit.prevent="saveSnippet">
+            <div>
+              <label class="block text-sm font-medium mb-2">标题 *</label>
+              <input
+                v-model="form.title"
+                type="text"
+                class="input w-full"
+                placeholder="片段标题"
+                required
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">内容 *</label>
+              <textarea
+                v-model="form.content"
+                class="input w-full h-40 resize-none font-mono text-sm"
+                placeholder="在这里输入要复制的文本内容..."
+                required
+              ></textarea>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">分类</label>
+              <input
+                v-model="form.category"
+                type="text"
+                class="input w-full"
+                placeholder="例如：代码、模板"
+              />
+            </div>
+
+            <div v-if="saveError" class="text-destructive text-sm">{{ saveError }}</div>
+
+            <div class="flex gap-3 pt-2">
+              <button type="button" class="btn-secondary flex-1" @click="closeModal">取消</button>
+              <button type="submit" class="btn-primary flex-1" :disabled="saveLoading">
+                {{ saveLoading ? '保存中...' : '保存' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Teleport>
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({
+  layout: 'default'
+})
+
+interface SnippetItem {
+  id: string
+  title: string
+  content: string
+  category: string
+  copyCount: number
+  lastCopiedAt?: string
+  createdAt: string
+  updatedAt: string
+}
+
+const toast = useToast()
+const { confirm } = useConfirm()
+
+const loading = ref(true)
+const snippets = ref<SnippetItem[]>([])
+const categories = ref<string[]>(['全部'])
+const selectedCategory = ref('全部')
+const sortBy = ref('createdAt')
+const searchQuery = ref('')
+const copiedId = ref<string | null>(null)
+
+// Modal
+const showModal = ref(false)
+const editingItem = ref<SnippetItem | null>(null)
+const form = reactive({
+  title: '',
+  content: '',
+  category: ''
+})
+const saveLoading = ref(false)
+const saveError = ref('')
+
+const filteredSnippets = computed(() => {
+  if (!searchQuery.value) return snippets.value
+  const q = searchQuery.value.toLowerCase()
+  return snippets.value.filter(
+    (s) => s.title.toLowerCase().includes(q) || s.content.toLowerCase().includes(q)
+  )
+})
+
+function formatDate(date: string) {
+  const d = new Date(date)
+  return d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+}
+
+async function fetchSnippets() {
+  loading.value = true
+  try {
+    const data = (await ($fetch as any)('/api/snippets', {
+      query: {
+        category: selectedCategory.value,
+        sortBy: sortBy.value,
+        search: searchQuery.value || undefined
+      }
+    })) as { snippets: SnippetItem[]; categories: string[] }
+    snippets.value = data.snippets
+    categories.value = data.categories
+  } catch (error) {
+    console.error('获取片段失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function copySnippet(snippet: SnippetItem) {
+  try {
+    await navigator.clipboard.writeText(snippet.content)
+    copiedId.value = snippet.id
+
+    // Track copy
+    await $fetch(`/api/snippets/${snippet.id}`, {
+      method: 'PUT',
+      body: { copied: true }
+    })
+    snippet.copyCount++
+
+    setTimeout(() => {
+      copiedId.value = null
+    }, 2000)
+  } catch (error) {
+    console.error('复制失败:', error)
+    toast.error('复制失败')
+  }
+}
+
+function openAddModal() {
+  editingItem.value = null
+  Object.assign(form, { title: '', content: '', category: '' })
+  saveError.value = ''
+  showModal.value = true
+}
+
+function openEditModal(snippet: SnippetItem) {
+  editingItem.value = snippet
+  Object.assign(form, {
+    title: snippet.title,
+    content: snippet.content,
+    category: snippet.category || ''
+  })
+  saveError.value = ''
+  showModal.value = true
+}
+
+function closeModal() {
+  showModal.value = false
+  editingItem.value = null
+}
+
+async function saveSnippet() {
+  if (!form.title || !form.content) {
+    saveError.value = '请填写标题和内容'
+    return
+  }
+
+  saveLoading.value = true
+  saveError.value = ''
+
+  try {
+    if (editingItem.value) {
+      await $fetch(`/api/snippets/${editingItem.value.id}`, {
+        method: 'PUT',
+        body: {
+          title: form.title,
+          content: form.content,
+          category: form.category || '默认'
+        }
+      })
+    } else {
+      await $fetch('/api/snippets', {
+        method: 'POST',
+        body: {
+          title: form.title,
+          content: form.content,
+          category: form.category || '默认'
+        }
+      })
+    }
+
+    closeModal()
+    await fetchSnippets()
+  } catch (error: unknown) {
+    saveError.value = (error as { data?: { message?: string } })?.data?.message || '保存失败'
+  } finally {
+    saveLoading.value = false
+  }
+}
+
+async function deleteSnippet(snippet: SnippetItem) {
+  const ok = await confirm({
+    title: '确定删除此片段?',
+    message: snippet.title,
+    confirmText: '删除',
+    cancelText: '取消',
+    variant: 'danger'
+  })
+  if (!ok) return
+
+  try {
+    await $fetch(`/api/snippets/${snippet.id}`, { method: 'DELETE' })
+    await fetchSnippets()
+  } catch (error) {
+    console.error('删除失败:', error)
+    toast.error('删除失败')
+  }
+}
+
+watch([selectedCategory, sortBy, searchQuery], () => {
+  fetchSnippets()
+})
+
+onMounted(() => {
+  fetchSnippets()
+})
+</script>

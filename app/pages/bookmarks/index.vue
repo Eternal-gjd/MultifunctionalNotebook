@@ -1,0 +1,652 @@
+<template>
+  <div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold">书签收藏</h1>
+      <p class="text-muted-foreground mt-1">收藏和管理您喜爱的网站</p>
+    </div>
+
+    <!-- Add URL Input -->
+    <div class="card p-4 mb-6">
+      <div class="flex gap-3">
+        <div class="relative flex-1">
+          <input
+            v-model="newUrl"
+            type="url"
+            class="input w-full pl-10"
+            placeholder="粘贴网址自动获取信息..."
+            @keyup.enter="fetchAndAdd"
+          />
+          <svg
+            class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </div>
+        <button class="btn-primary" :disabled="fetchingMeta || !newUrl" @click="fetchAndAdd">
+          <svg
+            v-if="fetchingMeta"
+            class="w-4 h-4 mr-2 animate-spin"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="32"></circle>
+          </svg>
+          <svg
+            v-else
+            class="w-4 h-4 mr-2"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          {{ fetchingMeta ? '获取中...' : '添加书签' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="flex flex-col sm:flex-row gap-4 mb-6">
+      <div class="flex-1 flex gap-3">
+        <select v-model="selectedCategory" class="input w-48">
+          <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+        </select>
+        <div class="relative flex-1">
+          <input
+            v-model="searchQuery"
+            type="text"
+            class="input w-full pl-10"
+            placeholder="搜索书签..."
+          />
+          <svg
+            class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+          </svg>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button
+          class="btn-secondary flex items-center gap-2"
+          :disabled="bookmarks.length === 0"
+          @click="exportBookmarks"
+        >
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          导出
+        </button>
+        <button class="btn-secondary flex items-center gap-2" @click="triggerImport">
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          导入
+        </button>
+        <input
+          ref="fileInput"
+          type="file"
+          accept=".json"
+          class="hidden"
+          @change="handleFileImport"
+        />
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div v-if="loading" class="flex justify-center py-12">
+      <div
+        class="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"
+      ></div>
+    </div>
+
+    <!-- Bookmarks grid -->
+    <div v-else-if="filteredBookmarks.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        v-for="bookmark in filteredBookmarks"
+        :key="bookmark.id"
+        class="card group overflow-hidden hover:shadow-lg transition-all duration-300"
+      >
+        <!-- Image preview -->
+        <div
+          v-if="bookmark.image && !imageErrors[bookmark.id]"
+          class="relative h-32 overflow-hidden bg-muted"
+        >
+          <NuxtImg
+            :src="bookmark.image"
+            :alt="bookmark.title"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            loading="lazy"
+            sizes="sm:640px md:768px lg:1024px"
+            @error="imageErrors[bookmark.id] = true"
+          />
+          <div
+            class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
+          ></div>
+        </div>
+
+        <div class="p-4">
+          <div class="flex items-start gap-3">
+            <!-- Favicon -->
+            <div
+              class="w-10 h-10 rounded-lg bg-muted flex items-center justify-center shrink-0 overflow-hidden"
+            >
+              <NuxtImg
+                v-if="bookmark.favicon && !faviconErrors[bookmark.id]"
+                :src="bookmark.favicon"
+                :alt="bookmark.title"
+                class="w-6 h-6 object-contain"
+                loading="lazy"
+                @error="faviconErrors[bookmark.id] = true"
+              />
+              <span v-else class="text-lg font-bold text-muted-foreground">{{
+                bookmark.title?.charAt(0)?.toUpperCase() || '?'
+              }}</span>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <h3 class="font-medium truncate">{{ bookmark.title }}</h3>
+              <p class="text-xs text-muted-foreground truncate">{{ formatUrl(bookmark.url) }}</p>
+            </div>
+          </div>
+
+          <p v-if="bookmark.description" class="text-sm text-muted-foreground mt-3 line-clamp-2">
+            {{ bookmark.description }}
+          </p>
+
+          <div class="flex items-center justify-between mt-4 pt-3 border-t border-border">
+            <div class="flex items-center gap-2">
+              <span class="text-xs px-2 py-0.5 bg-muted rounded">{{ bookmark.category }}</span>
+              <span v-if="bookmark.visitCount" class="text-xs text-muted-foreground">
+                访问 {{ bookmark.visitCount }} 次
+              </span>
+            </div>
+
+            <div class="flex gap-1">
+              <button
+                class="p-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+                title="访问"
+                @click="visitBookmark(bookmark)"
+              >
+                <svg
+                  class="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </button>
+              <button
+                class="p-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+                title="编辑"
+                @click="openEditModal(bookmark)"
+              >
+                <svg
+                  class="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+              </button>
+              <button
+                class="p-2 rounded-lg text-destructive hover:bg-destructive/10 transition-colors"
+                title="删除"
+                @click="deleteBookmark(bookmark)"
+              >
+                <svg
+                  class="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path
+                    d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                  ></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div v-else class="text-center py-16">
+      <div class="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg
+          class="w-10 h-10 text-muted-foreground"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <h3 class="text-xl font-medium mb-2">暂无书签</h3>
+      <p class="text-muted-foreground mb-6">粘贴网址添加您的第一个书签</p>
+    </div>
+
+    <!-- Edit Modal -->
+    <Teleport to="body">
+      <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="closeModal"></div>
+        <div
+          class="relative bg-card rounded-2xl shadow-2xl w-full max-w-lg p-6 animate-fade-in border border-border"
+        >
+          <h2 class="text-xl font-bold mb-6">{{ editingItem ? '编辑书签' : '添加书签' }}</h2>
+
+          <form class="space-y-4" @submit.prevent="saveBookmark">
+            <div>
+              <label class="block text-sm font-medium mb-2">网址 *</label>
+              <input
+                v-model="form.url"
+                type="url"
+                class="input w-full"
+                placeholder="https://..."
+                required
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">标题 *</label>
+              <input
+                v-model="form.title"
+                type="text"
+                class="input w-full"
+                placeholder="网站标题"
+                required
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">描述</label>
+              <textarea
+                v-model="form.description"
+                class="input w-full h-20 resize-none"
+                placeholder="网站描述..."
+              ></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-2">分类</label>
+                <input
+                  v-model="form.category"
+                  type="text"
+                  class="input w-full"
+                  placeholder="例如：工具"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2">图标 URL</label>
+                <input
+                  v-model="form.favicon"
+                  type="url"
+                  class="input w-full"
+                  placeholder="favicon URL"
+                />
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">备注</label>
+              <textarea
+                v-model="form.notes"
+                class="input w-full h-16 resize-none"
+                placeholder="个人备注..."
+              ></textarea>
+            </div>
+
+            <div v-if="saveError" class="text-destructive text-sm">{{ saveError }}</div>
+
+            <div class="flex gap-3 pt-2">
+              <button type="button" class="btn-secondary flex-1" @click="closeModal">取消</button>
+              <button type="submit" class="btn-primary flex-1" :disabled="saveLoading">
+                {{ saveLoading ? '保存中...' : '保存' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Teleport>
+  </div>
+</template>
+
+<script setup lang="ts">
+definePageMeta({
+  layout: 'default'
+})
+
+interface BookmarkItem {
+  id: string
+  url: string
+  title: string
+  description?: string
+  favicon?: string
+  image?: string
+  category: string
+  notes?: string
+  visitCount: number
+  lastVisitedAt?: string
+  createdAt: string
+  updatedAt: string
+}
+
+const loading = ref(true)
+const bookmarks = ref<BookmarkItem[]>([])
+const categories = ref<string[]>(['全部'])
+const selectedCategory = ref('全部')
+const searchQuery = ref('')
+
+// Image error tracking
+const imageErrors = ref<Record<string, boolean>>({})
+const faviconErrors = ref<Record<string, boolean>>({})
+
+// Add URL
+const newUrl = ref('')
+const fetchingMeta = ref(false)
+
+// Import/Export
+const fileInput = ref<HTMLInputElement | null>(null)
+const importLoading = ref(false)
+
+// Composables
+const toast = useToast()
+const { confirm } = useConfirm()
+
+// Modal
+const showModal = ref(false)
+const editingItem = ref<BookmarkItem | null>(null)
+const form = reactive({
+  url: '',
+  title: '',
+  description: '',
+  category: '',
+  favicon: '',
+  notes: ''
+})
+const saveLoading = ref(false)
+const saveError = ref('')
+
+const filteredBookmarks = computed(() => {
+  if (!searchQuery.value) return bookmarks.value
+  const q = searchQuery.value.toLowerCase()
+  return bookmarks.value.filter(
+    (b) =>
+      b.title.toLowerCase().includes(q) ||
+      b.description?.toLowerCase().includes(q) ||
+      b.url.toLowerCase().includes(q)
+  )
+})
+
+function formatUrl(url: string) {
+  try {
+    const u = new URL(url)
+    return u.hostname
+  } catch {
+    return url
+  }
+}
+
+async function fetchBookmarks() {
+  loading.value = true
+  try {
+    const data = (await ($fetch as any)('/api/bookmarks', {
+      query: {
+        category: selectedCategory.value,
+        search: searchQuery.value || undefined
+      }
+    })) as { bookmarks: BookmarkItem[]; categories: string[] }
+    bookmarks.value = data.bookmarks
+    categories.value = data.categories
+  } catch (error) {
+    console.error('获取书签失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function fetchAndAdd() {
+  if (!newUrl.value) return
+
+  fetchingMeta.value = true
+  try {
+    const meta = (await ($fetch as any)('/api/bookmarks/fetch-meta', {
+      method: 'POST',
+      body: { url: newUrl.value }
+    })) as { url: string; title: string; description?: string; favicon?: string; image?: string }
+
+    // Save bookmark
+    await ($fetch as any)('/api/bookmarks', {
+      method: 'POST',
+      body: {
+        url: meta.url,
+        title: meta.title,
+        description: meta.description || '',
+        favicon: meta.favicon || '',
+        image: meta.image || '',
+        category: '默认'
+      }
+    })
+
+    newUrl.value = ''
+    await fetchBookmarks()
+  } catch (error) {
+    console.error('添加失败:', error)
+    toast.error('添加书签失败')
+  } finally {
+    fetchingMeta.value = false
+  }
+}
+
+async function visitBookmark(bookmark: BookmarkItem) {
+  // Track visit
+  try {
+    await ($fetch as any)(`/api/bookmarks/${bookmark.id}`, {
+      method: 'PUT',
+      body: { visited: true }
+    })
+    bookmark.visitCount++
+  } catch (error) {
+    console.error('更新访问次数失败:', error)
+  }
+
+  // Open in new tab
+  window.open(bookmark.url, '_blank')
+}
+
+function openEditModal(bookmark: BookmarkItem) {
+  editingItem.value = bookmark
+  Object.assign(form, {
+    url: bookmark.url,
+    title: bookmark.title,
+    description: bookmark.description || '',
+    category: bookmark.category || '',
+    favicon: bookmark.favicon || '',
+    notes: bookmark.notes || ''
+  })
+  saveError.value = ''
+  showModal.value = true
+}
+
+function closeModal() {
+  showModal.value = false
+  editingItem.value = null
+}
+
+async function saveBookmark() {
+  if (!form.url || !form.title) {
+    saveError.value = '请填写网址和标题'
+    return
+  }
+
+  saveLoading.value = true
+  saveError.value = ''
+
+  try {
+    if (editingItem.value) {
+      await ($fetch as any)(`/api/bookmarks/${editingItem.value.id}`, {
+        method: 'PUT',
+        body: {
+          url: form.url,
+          title: form.title,
+          description: form.description,
+          category: form.category || '默认',
+          favicon: form.favicon,
+          notes: form.notes
+        }
+      })
+    } else {
+      await ($fetch as any)('/api/bookmarks', {
+        method: 'POST',
+        body: {
+          url: form.url,
+          title: form.title,
+          description: form.description,
+          category: form.category || '默认',
+          favicon: form.favicon,
+          notes: form.notes
+        }
+      })
+    }
+
+    closeModal()
+    await fetchBookmarks()
+  } catch (error: unknown) {
+    saveError.value = (error as { data?: { message?: string } })?.data?.message || '保存失败'
+  } finally {
+    saveLoading.value = false
+  }
+}
+
+async function deleteBookmark(bookmark: BookmarkItem) {
+  const ok = await confirm({
+    title: '确定删除此书签?',
+    message: `将删除: ${bookmark.title}`,
+    confirmText: '删除',
+    cancelText: '取消',
+    variant: 'danger'
+  })
+  if (!ok) return
+
+  try {
+    await ($fetch as any)(`/api/bookmarks/${bookmark.id}`, { method: 'DELETE' })
+    await fetchBookmarks()
+  } catch (error) {
+    console.error('删除失败:', error)
+    toast.error('删除失败')
+  }
+}
+
+function exportBookmarks() {
+  const data = bookmarks.value.map((b) => ({
+    url: b.url,
+    title: b.title,
+    description: b.description,
+    category: b.category,
+    notes: b.notes,
+    createdAt: b.createdAt
+  }))
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `bookmarks-export-${new Date().toISOString().split('T')[0]}.json`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function triggerImport() {
+  fileInput.value?.click()
+}
+
+async function handleFileImport(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (!file) return
+
+  importLoading.value = true
+  try {
+    const text = await file.text()
+    const data = JSON.parse(text)
+
+    if (!Array.isArray(data)) {
+      toast.error('无效的导入文件格式')
+      return
+    }
+
+    const result = (await ($fetch as any)('/api/bookmarks/import', {
+      method: 'POST',
+      body: { bookmarks: data }
+    })) as { imported: number; skipped: number; errors: string[] }
+
+    toast.success(
+      result.errors.length
+        ? `导入完成：导入${result.imported}，跳过${result.skipped}，错误${result.errors.length}`
+        : `导入完成：导入${result.imported}，跳过${result.skipped}`
+    )
+    await fetchBookmarks()
+  } catch (error) {
+    console.error('导入失败:', error)
+    toast.error('导入失败：文件格式错误或网络问题')
+  } finally {
+    importLoading.value = false
+    // Reset file input
+    target.value = ''
+  }
+}
+
+watch([selectedCategory, searchQuery], () => {
+  fetchBookmarks()
+})
+
+onMounted(() => {
+  fetchBookmarks()
+})
+</script>
+
+<style>
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+</style>

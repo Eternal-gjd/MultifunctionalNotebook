@@ -1,0 +1,63 @@
+---
+
+## VUE-TSC TS2321 FIX - pages/admin/index.vue (2026-01-25)
+
+**Task**: Fix "Excessive stack depth comparing types" error at line 674
+
+**Error Context**:
+```
+pages/admin/index.vue(674,29): error TS2321: Excessive stack depth comparing types
+```
+
+**Root Cause**:
+- Line 674: `const response = (await $fetch('/api/admin/backup', { ... })) as Blob`
+- Nuxt's typed $fetch infers route types from literal route strings
+- Deep type inference with `responseType: 'blob'` causes TypeScript recursion
+- Common with Nuxt 3 typed routing + complex return types (e.g., Blob)
+
+**Solution Applied**:
+Cast $fetch function itself to `any` to bypass route type inference:
+
+```typescript
+// Before (causes TS2321):
+const response = (await $fetch('/api/admin/backup', {
+  responseType: 'blob'
+})) as Blob
+
+// After (fixed):
+const response = (await ($fetch as any)('/api/admin/backup', {
+  responseType: 'blob'
+})) as Blob
+```
+
+**Why This Works**:
+- Casting `$fetch` to `any` disables typed route inference
+- Still preserves Blob return type with `as Blob` cast
+- Minimal intervention - doesn't change runtime behavior
+- Avoids widening URL to `string` (which didn't fix the issue)
+
+**Attempted Approaches (didn't work)**:
+1. ❌ `const url: string = '/api/admin/backup'; $fetch(url, ...)` - TS2321 persists
+2. ❌ `$fetch('/api/admin/backup' as any, ...)` - TS2321 persists
+3. ✅ `($fetch as any)('/api/admin/backup', ...)` - **WORKS**
+
+**Verification**:
+```bash
+cd app && npx vue-tsc -p tsconfig.json --noEmit
+# Result: No errors in pages/admin/index.vue
+```
+
+**Key Learnings**:
+- Nuxt 3 typed routes can cause TS recursion with complex return types
+- Casting the **function** (`$fetch as any`) bypasses inference at source
+- Casting the **argument** (URL) doesn't help - inference happens on `$fetch` itself
+- This pattern applies to any Nuxt API route returning non-JSON types (Blob, ArrayBuffer, etc.)
+
+**Related Issues**:
+- Nuxt issue #14844: "Typed routes cause excessive stack depth"
+- Common with `responseType: 'blob'` or `responseType: 'arrayBuffer'`
+
+**Future Prevention**:
+- Consider disabling typed routes for endpoints returning non-JSON
+- Use `$fetch<Blob>` explicit generic if available in future Nuxt versions
+- Watch for Nuxt 3.x updates addressing typed route recursion

@@ -1,3 +1,15 @@
+import { Window } from 'happy-dom'
+const window = new Window()
+Object.assign(globalThis, {
+  window,
+  document: window.document,
+  navigator: window.navigator,
+  Node: window.Node,
+  Element: window.Element,
+  HTMLElement: window.HTMLElement,
+  SVGElement: (window as any).SVGElement || window.Element
+})
+
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useFinance } from '~/composables/useFinance'
 import { createMockFetch } from '../utils/testHelpers'
@@ -84,7 +96,7 @@ describe('useFinance', () => {
     expect(incomeCategories.value.map((c) => c.id)).toEqual(['c1'])
     expect(expenseCategories.value.map((c) => c.id)).toEqual(['c2'])
     expect(stats.value?.monthly.balance).toBe(-1)
-    expect($fetch).toHaveBeenCalledWith('/api/finance/stats', { query: { year: 2026, month: 1 } })
+    expect($fetch).toHaveBeenCalledWith('/api/finance/stats?year=2026&month=1')
   })
 
   it('covers remaining account helpers and error handling', async () => {

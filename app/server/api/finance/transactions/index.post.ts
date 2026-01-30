@@ -6,8 +6,18 @@ export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
   const body = await readBody(event)
 
-  const { type, amount, category, account, description, tags, date, isTemplate, templateName, templateFolder } =
-    body
+  const {
+    type,
+    amount,
+    category,
+    account,
+    description,
+    tags,
+    date,
+    isTemplate,
+    templateName,
+    templateFolder
+  } = body
 
   if (!type || !['income', 'expense'].includes(type)) {
     throw createError({

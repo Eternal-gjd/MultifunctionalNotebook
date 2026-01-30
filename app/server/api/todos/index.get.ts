@@ -16,9 +16,11 @@ export default defineEventHandler(async (event) => {
   let userMap: Record<string, string> = { [user.id]: user.name }
 
   if (teamMode) {
-    const team = await (Team as any).findOne({
-      members: { $elemMatch: { userId: user.id } }
-    }).lean()
+    const team = await (Team as any)
+      .findOne({
+        members: { $elemMatch: { userId: user.id } }
+      })
+      .lean()
 
     if (team && team.modulePermissions.includes('todos')) {
       const memberIds = team.members.map((m: any) => m.userId.toString())
@@ -27,10 +29,7 @@ export default defineEventHandler(async (event) => {
       const memberObjectIds = memberIds.map((id: string) => new mongoose.Types.ObjectId(id))
 
       // 批量查询用户信息
-      const users = await (User as any).find(
-        { _id: { $in: memberObjectIds } },
-        'name'
-      ).lean()
+      const users = await (User as any).find({ _id: { $in: memberObjectIds } }, 'name').lean()
 
       userMap = (users as any[]).reduce((acc: any, u: any) => {
         acc[u._id.toString()] = u.name
@@ -58,7 +57,8 @@ export default defineEventHandler(async (event) => {
     ]
   }
 
-  const todos = await (Todo as any).find(filter)
+  const todos = await (Todo as any)
+    .find(filter)
     .sort({ status: 1, priority: -1, dueDate: 1, createdAt: -1 })
     .lean()
 
@@ -76,8 +76,10 @@ export default defineEventHandler(async (event) => {
       completedAt: t.completedAt,
       createdAt: t.createdAt,
       updatedAt: t.updatedAt,
-      ownerId: t.userId.toString(),
-      ownerName: userMap[t.userId.toString()] || '未知用户'
+      ...(teamMode && {
+        ownerId: t.userId.toString(),
+        ownerName: userMap[t.userId.toString()] || '未知用户'
+      })
     })),
     categories: ['全部', ...categories.filter(Boolean)]
   }

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { Transaction, Team, User } from '~/server/models'
+import { Transaction, Team, User, type ITransaction } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
 
 // 获取交易记录列表
@@ -26,9 +26,11 @@ export default defineEventHandler(async (event) => {
   let statsUserMatch: any = userObjectId
 
   if (teamMode) {
-    const team = await (Team as any).findOne({
-      members: { $elemMatch: { userId: user.id } }
-    }).lean()
+    const team = await (Team as any)
+      .findOne({
+        members: { $elemMatch: { userId: user.id } }
+      })
+      .lean()
 
     if (team && team.modulePermissions.includes('finance')) {
       const memberIds = team.members.map((m: any) => m.userId.toString())
@@ -38,10 +40,7 @@ export default defineEventHandler(async (event) => {
       statsUserMatch = { $in: memberObjectIds }
 
       // 批量查询用户信息
-      const users = await (User as any).find(
-        { _id: { $in: memberObjectIds } },
-        'name'
-      ).lean()
+      const users = await (User as any).find({ _id: { $in: memberObjectIds } }, 'name').lean()
 
       userMap = (users as any[]).reduce((acc: any, u: any) => {
         acc[u._id.toString()] = u.name
@@ -88,10 +87,10 @@ export default defineEventHandler(async (event) => {
     sortCriteria = { useCount: -1 }
   }
 
-  const [transactions, total] = await Promise.all([
+  const [rawData, total] = (await Promise.all([
     (Transaction as any).find(filter).sort(sortCriteria).skip(skip).limit(limitNum).lean(),
     (Transaction as any).countDocuments(filter)
-  ])
+  ])) as [any[], number]
 
   // 获取统计数据
   const stats = await Transaction.aggregate([
@@ -104,11 +103,11 @@ export default defineEventHandler(async (event) => {
     }
   ])
 
-  const income = stats.find((s) => s._id === 'income')?.total || 0
-  const expense = stats.find((s) => s._id === 'expense')?.total || 0
+  const income = stats.find((s: any) => s._id === 'income')?.total || 0
+  const expense = stats.find((s: any) => s._id === 'expense')?.total || 0
 
   return {
-    transactions: transactions.map((t) => ({
+    transactions: rawData.map((t: any) => ({
       id: t._id.toString(),
       type: t.type,
       amount: t.amount,
@@ -120,10 +119,13 @@ export default defineEventHandler(async (event) => {
       isTemplate: t.isTemplate,
       templateName: t.templateName,
       templateFolder: t.templateFolder,
+      useCount: t.useCount,
       createdAt: t.createdAt,
       updatedAt: t.updatedAt,
-      ownerId: t.userId.toString(),
-      ownerName: userMap[t.userId.toString()] || '未知用户'
+      ...(teamMode && {
+        ownerId: t.userId.toString(),
+        ownerName: userMap[t.userId.toString()] || '未知用户'
+      })
     })),
     pagination: {
       page: pageNum,

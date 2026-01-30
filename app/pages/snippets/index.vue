@@ -249,9 +249,14 @@
 </template>
 
 <script setup lang="ts">
+import { inject, watch, type Ref } from 'vue'
+
 definePageMeta({
   layout: 'default'
 })
+
+// 获取团队模式状态
+const teamMode = inject<Ref<boolean>>('teamMode', ref(false))
 
 interface SnippetItem {
   id: string
@@ -306,7 +311,8 @@ async function fetchSnippets() {
       query: {
         category: selectedCategory.value,
         sortBy: sortBy.value,
-        search: searchQuery.value || undefined
+        search: searchQuery.value || undefined,
+        teamMode: teamMode.value ? 'true' : undefined
       }
     })) as { snippets: SnippetItem[]; categories: string[] }
     snippets.value = data.snippets
@@ -317,6 +323,11 @@ async function fetchSnippets() {
     loading.value = false
   }
 }
+
+// 监听团队模式变化
+watch(teamMode, () => {
+  fetchSnippets()
+})
 
 async function copySnippet(snippet: SnippetItem) {
   try {
@@ -329,6 +340,9 @@ async function copySnippet(snippet: SnippetItem) {
       body: { copied: true }
     })
     snippet.copyCount++
+
+    // 使用全局 Toast 提示成功
+    toast.success('已复制到剪贴板')
 
     setTimeout(() => {
       copiedId.value = null

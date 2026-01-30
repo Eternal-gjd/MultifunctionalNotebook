@@ -417,9 +417,14 @@
 </template>
 
 <script setup lang="ts">
+import { inject, watch, type Ref } from 'vue'
+
 definePageMeta({
   layout: 'default'
 })
+
+// 获取团队模式状态
+const teamMode = inject<Ref<boolean>>('teamMode', ref(false))
 
 interface TodoItem {
   id: string
@@ -808,7 +813,8 @@ async function fetchTodos() {
         category: selectedCategory.value,
         status: selectedStatus.value !== '全部' ? selectedStatus.value : undefined,
         priority: selectedPriority.value !== '全部' ? selectedPriority.value : undefined,
-        search: searchQuery.value || undefined
+        search: searchQuery.value || undefined,
+        teamMode: teamMode.value ? 'true' : undefined
       }
     })) as { todos: TodoItem[]; categories: string[] }
     todos.value = data.todos
@@ -819,6 +825,11 @@ async function fetchTodos() {
     loading.value = false
   }
 }
+
+// 监听团队模式变化
+watch(teamMode, () => {
+  fetchTodos()
+})
 
 async function toggleStatus(todo: TodoItem) {
   try {

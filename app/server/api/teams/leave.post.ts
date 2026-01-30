@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
 
   // 检查用户角色
   const member = team.members.find((m: any) => m.userId.toString() === user.id)
-  
+
   if (member?.role === 'owner') {
     throw createError({
       statusCode: 400,
@@ -28,10 +28,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // 使用 $pull 移除成员
-  await Team.findOneAndUpdate(
-    { _id: team._id },
-    { $pull: { members: { userId: user.id } } }
-  )
+  await Team.findOneAndUpdate({ _id: team._id }, { $pull: { members: { userId: user.id } } })
 
   return { success: true }
 })

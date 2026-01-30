@@ -1,25 +1,39 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+const mockNote = {
+  find: vi.fn(),
+  distinct: vi.fn(),
+  create: vi.fn(),
+  findOne: vi.fn(),
+  findOneAndDelete: vi.fn()
+}
+
+const mockRequireAuth = vi
+  .fn()
+  .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
+
+vi.mock('~/server/models', () => ({
+  Note: mockNote,
+  User: { find: vi.fn(), findById: vi.fn(), countDocuments: vi.fn() },
+  Password: { find: vi.fn(), countDocuments: vi.fn() },
+  Transaction: { find: vi.fn(), countDocuments: vi.fn(), aggregate: vi.fn() },
+  Category: { find: vi.fn() },
+  Account: { find: vi.fn() },
+  Bookmark: { find: vi.fn() },
+  Todo: { find: vi.fn() },
+  Snippet: { find: vi.fn() },
+  SystemConfig: { find: vi.fn() },
+  AuditLog: { find: vi.fn() },
+  Team: { findOne: vi.fn() }
+}))
+vi.mock('~/server/utils/auth', () => ({
+  requireAuth: mockRequireAuth,
+  requireAdmin: vi.fn()
+}))
+
 import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
-
-const mocks = vi.hoisted(() => {
-  return {
-    Note: {
-      find: vi.fn(),
-      distinct: vi.fn(),
-      create: vi.fn(),
-      findOne: vi.fn(),
-      findOneAndDelete: vi.fn()
-    },
-    requireAuth: vi
-      .fn()
-      .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
-  }
-})
-
-vi.mock('~/server/models', () => ({ Note: mocks.Note }))
-vi.mock('~/server/utils/auth', () => ({ requireAuth: mocks.requireAuth }))
 
 function chainFind<T>(rows: T[]) {
   return {
@@ -34,8 +48,9 @@ describe('API: /api/notes', () => {
   })
 
   it('GET returns notes for authenticated user with filters (search/favorite/category)', async () => {
+    const { default: handler } = await import('~/server/api/notes/index.get')
     const now = new Date('2026-01-01T00:00:00.000Z')
-    mocks.Note.find.mockReturnValue(
+    mockNote.find.mockReturnValue(
       chainFind([
         {
           _id: { toString: () => 'n1' },
@@ -49,9 +64,8 @@ describe('API: /api/notes', () => {
         }
       ])
     )
-    mocks.Note.distinct.mockResolvedValue(['Work', '', null])
+    mockNote.distinct.mockResolvedValue(['Work', '', null])
 
-    const { default: handler } = await import('~/server/api/notes/index.get')
     const event = createMockEvent(
       undefined,
       {},
@@ -59,7 +73,7 @@ describe('API: /api/notes', () => {
     )
     const result = await handler(event)
 
-    expect(mocks.Note.find).toHaveBeenCalledWith(
+    expect(mockNote.find).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'user1',
         category: 'Work',
@@ -80,7 +94,7 @@ describe('API: /api/notes', () => {
     await expect(handler(createMockEvent({}))).rejects.toMatchObject({ statusCode: 400 })
 
     const now = new Date('2026-01-01T00:00:00.000Z')
-    mocks.Note.create.mockResolvedValue({
+    mockNote.create.mockResolvedValue({
       _id: { toString: () => 'n2' },
       title: 'T',
       content: '',
@@ -92,7 +106,7 @@ describe('API: /api/notes', () => {
     })
 
     const created = await handler(createMockEvent({ title: 'T' }))
-    expect(mocks.Note.create).toHaveBeenCalledWith(
+    expect(mockNote.create).toHaveBeenCalledWith(
       expect.objectContaining({ userId: 'user1', title: 'T', category: '默认', content: '' })
     )
     expect(created).toMatchObject({ id: 'n2', title: 'T' })
@@ -101,7 +115,7 @@ describe('API: /api/notes', () => {
   it('PUT updates fields and 404s when missing', async () => {
     const { default: handler } = await import('~/server/api/notes/[id].put')
 
-    mocks.Note.findOne.mockResolvedValue(null)
+    mockNote.findOne.mockResolvedValue(null)
     await expect(handler(createMockEvent({ title: 'X' }, { id: 'missing' }))).rejects.toMatchObject(
       { statusCode: 404 }
     )
@@ -117,7 +131,7 @@ describe('API: /api/notes', () => {
       updatedAt: new Date(),
       save: vi.fn().mockResolvedValue(undefined)
     }
-    mocks.Note.findOne.mockResolvedValue(note)
+    mockNote.findOne.mockResolvedValue(note)
 
     const updated = await handler(createMockEvent({ title: 'New', isFavorite: true }, { id: 'n3' }))
     expect(note.title).toBe('New')
@@ -129,12 +143,12 @@ describe('API: /api/notes', () => {
   it('DELETE removes note and 404s when missing', async () => {
     const { default: handler } = await import('~/server/api/notes/[id].delete')
 
-    mocks.Note.findOneAndDelete.mockResolvedValue(null)
+    mockNote.findOneAndDelete.mockResolvedValue(null)
     await expect(handler(createMockEvent(undefined, { id: 'missing' }))).rejects.toMatchObject({
       statusCode: 404
     })
 
-    mocks.Note.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 'n1' } })
+    mockNote.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 'n1' } })
     await expect(handler(createMockEvent(undefined, { id: 'n1' }))).resolves.toEqual({
       success: true
     })

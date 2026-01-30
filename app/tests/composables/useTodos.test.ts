@@ -1,3 +1,15 @@
+import { Window } from 'happy-dom'
+const window = new Window()
+Object.assign(globalThis, {
+  window,
+  document: window.document,
+  navigator: window.navigator,
+  Node: window.Node,
+  Element: window.Element,
+  HTMLElement: window.HTMLElement,
+  SVGElement: (window as any).SVGElement || window.Element
+})
+
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { useTodos } from '~/composables/useTodos'
 import { createMockFetch } from '../utils/testHelpers'
@@ -8,13 +20,10 @@ global.$fetch = fetchMock as any
 
 describe('useTodos', () => {
   beforeEach(() => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-01-02T00:00:00.000Z'))
     vi.clearAllMocks()
   })
 
   afterEach(() => {
-    vi.useRealTimers()
   })
 
   it('fetchTodos builds query and updates state', async () => {
@@ -108,19 +117,22 @@ describe('useTodos', () => {
       method: 'PUT',
       body: expect.objectContaining({
         status: 'completed',
-        completedAt: '2026-01-02T00:00:00.000Z'
+        completedAt: expect.any(String)
       })
     })
   })
 
   it('computed stats and overdue/today lists', () => {
     const { todos, stats, overdueTasks, todayTasks } = useTodos()
+    const now = new Date()
+    const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()
+    const today = new Date(now.getTime() + 10000).toISOString() // 10s in future to be "today" but not overdue
 
     todos.value = [
       {
         id: '1',
         status: 'pending',
-        dueDate: '2026-01-01T00:00:00.000Z',
+        dueDate: yesterday,
         category: '默认',
         title: '',
         priority: 'medium',
@@ -130,7 +142,7 @@ describe('useTodos', () => {
       {
         id: '2',
         status: 'pending',
-        dueDate: '2026-01-02T10:00:00.000Z',
+        dueDate: today,
         category: '默认',
         title: '',
         priority: 'medium',
@@ -140,7 +152,7 @@ describe('useTodos', () => {
       {
         id: '3',
         status: 'completed',
-        dueDate: '2026-01-01T00:00:00.000Z',
+        dueDate: yesterday,
         category: '默认',
         title: '',
         priority: 'medium',

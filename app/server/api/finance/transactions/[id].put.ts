@@ -14,8 +14,18 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const { type, amount, category, account, description, tags, date, isTemplate, templateName, templateFolder } =
-    body
+  const {
+    type,
+    amount,
+    category,
+    account,
+    description,
+    tags,
+    date,
+    isTemplate,
+    templateName,
+    templateFolder
+  } = body
 
   const updateData: Record<string, unknown> = {}
 

@@ -1,75 +1,81 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+const mockRequireAdmin = vi
+  .fn()
+  .mockResolvedValue({ id: 'admin1', email: 'admin@test.com', role: 'admin', name: 'Admin' })
+const mockLogAction = vi.fn().mockResolvedValue(undefined)
+const mockUser = {
+  countDocuments: vi.fn(),
+  find: vi.fn(),
+  findByIdAndUpdate: vi.fn()
+}
+const mockTransaction = { countDocuments: vi.fn(), find: vi.fn() }
+const mockNote = { countDocuments: vi.fn(), find: vi.fn() }
+const mockTodo = { countDocuments: vi.fn(), find: vi.fn() }
+const mockBookmark = { countDocuments: vi.fn(), find: vi.fn() }
+const mockSnippet = { countDocuments: vi.fn(), find: vi.fn() }
+const mockPassword = { countDocuments: vi.fn() }
+const mockCategory = { find: vi.fn() }
+const mockAccount = { find: vi.fn() }
+const mockAuditLog = { find: vi.fn(), countDocuments: vi.fn() }
+const mockSystemConfig = {
+  find: vi.fn(),
+  findOne: vi.fn(),
+  findOneAndUpdate: vi.fn()
+}
+
+vi.mock('~/server/utils/auth', () => ({
+  requireAdmin: mockRequireAdmin,
+  requireAuth: vi.fn().mockResolvedValue({ id: 'admin1', email: 'admin@test.com', role: 'admin', name: 'Admin' })
+}))
+vi.mock('~/server/utils/auditLog', () => ({ logAction: mockLogAction }))
+vi.mock('~/server/models', () => ({
+  User: mockUser,
+  Transaction: mockTransaction,
+  Note: mockNote,
+  Todo: mockTodo,
+  Bookmark: mockBookmark,
+  Snippet: mockSnippet,
+  Password: mockPassword,
+  Category: mockCategory,
+  Account: mockAccount,
+  Team: { findOne: vi.fn() },
+  AuditLog: mockAuditLog,
+  SystemConfig: mockSystemConfig
+}))
+vi.mock('~/server/models/SystemConfig', () => ({ SystemConfig: mockSystemConfig }))
+vi.mock('~/server/models/AuditLog', () => ({ AuditLog: mockAuditLog }))
+
 import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
 
-const mocks = vi.hoisted(() => {
-  return {
-    requireAdmin: vi
-      .fn()
-      .mockResolvedValue({ id: 'admin1', email: 'admin@test.com', role: 'admin', name: 'Admin' }),
-    logAction: vi.fn().mockResolvedValue(undefined),
-    User: {
-      countDocuments: vi.fn(),
-      find: vi.fn(),
-      findByIdAndUpdate: vi.fn()
-    },
-    Transaction: { countDocuments: vi.fn(), find: vi.fn() },
-    Note: { countDocuments: vi.fn(), find: vi.fn() },
-    Todo: { countDocuments: vi.fn(), find: vi.fn() },
-    Bookmark: { countDocuments: vi.fn(), find: vi.fn() },
-    Snippet: { countDocuments: vi.fn(), find: vi.fn() },
-    Password: { countDocuments: vi.fn() },
-    Category: { find: vi.fn() },
-    Account: { find: vi.fn() },
-    AuditLog: { find: vi.fn(), countDocuments: vi.fn() },
-    SystemConfig: {
-      find: vi.fn(),
-      findOne: vi.fn(),
-      findOneAndUpdate: vi.fn()
-    }
-  }
-})
-
-vi.mock('~/server/utils/auth', () => ({ requireAdmin: mocks.requireAdmin }))
-vi.mock('~/server/utils/auditLog', () => ({ logAction: mocks.logAction }))
-vi.mock('~/server/models', () => ({
-  User: mocks.User,
-  Transaction: mocks.Transaction,
-  Note: mocks.Note,
-  Todo: mocks.Todo,
-  Bookmark: mocks.Bookmark,
-  Snippet: mocks.Snippet,
-  Password: mocks.Password,
-  Category: mocks.Category,
-  Account: mocks.Account
-}))
-vi.mock('~/server/models/SystemConfig', () => ({ SystemConfig: mocks.SystemConfig }))
-vi.mock('~/server/models/AuditLog', () => ({ AuditLog: mocks.AuditLog }))
-
 describe('API: /api/admin', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockUser.countDocuments.mockReset()
+    mockUser.find.mockReset()
+    mockUser.findByIdAndUpdate.mockReset()
   })
 
   it('stats endpoint is admin-only and computes rates', async () => {
-    mocks.User.countDocuments
+    mockUser.countDocuments
       .mockResolvedValueOnce(10) // totalUsers
       .mockResolvedValueOnce(7) // activeUsers
       .mockResolvedValueOnce(2) // recentUsers
-    mocks.Transaction.countDocuments.mockResolvedValue(100)
-    mocks.Note.countDocuments.mockResolvedValue(50)
-    mocks.Todo.countDocuments
+    mockTransaction.countDocuments.mockResolvedValue(100)
+    mockNote.countDocuments.mockResolvedValue(50)
+    mockTodo.countDocuments
       .mockResolvedValueOnce(20) // total
       .mockResolvedValueOnce(5) // completed
-    mocks.Bookmark.countDocuments.mockResolvedValue(3)
-    mocks.Snippet.countDocuments.mockResolvedValue(4)
-    mocks.Password.countDocuments.mockResolvedValue(6)
+    mockBookmark.countDocuments.mockResolvedValue(3)
+    mockSnippet.countDocuments.mockResolvedValue(4)
+    mockPassword.countDocuments.mockResolvedValue(6)
 
     const { default: handler } = await import('~/server/api/admin/stats.get')
     const res = await handler(createMockEvent())
 
-    expect(mocks.requireAdmin).toHaveBeenCalled()
+    expect(mockRequireAdmin).toHaveBeenCalled()
     expect(res.users).toMatchObject({ total: 10, active: 7, inactive: 3, recentWeek: 2 })
     expect(res.todos).toMatchObject({ total: 20, completed: 5, pending: 15, completionRate: 25 })
     expect(res.totals).toMatchObject({ transactions: 100, notes: 50, todos: 20 })
@@ -77,7 +83,7 @@ describe('API: /api/admin', () => {
   })
 
   it('non-admin access is rejected (example: users list)', async () => {
-    mocks.requireAdmin.mockRejectedValueOnce(
+    mockRequireAdmin.mockRejectedValueOnce(
       (globalThis as any).createError({ statusCode: 403, message: 'forbidden' })
     )
     const { default: handler } = await import('~/server/api/admin/users/index.get')
@@ -85,7 +91,7 @@ describe('API: /api/admin', () => {
   })
 
   it('users list returns mapped users with pagination', async () => {
-    mocks.requireAdmin.mockResolvedValueOnce({
+    mockRequireAdmin.mockResolvedValueOnce({
       id: 'admin1',
       email: 'admin@test.com',
       role: 'admin',
@@ -102,14 +108,14 @@ describe('API: /api/admin', () => {
         updatedAt: new Date()
       }
     ]
-    mocks.User.find.mockReturnValue({
+    mockUser.find.mockReturnValue({
       select: vi.fn().mockReturnThis(),
       sort: vi.fn().mockReturnThis(),
       skip: vi.fn().mockReturnThis(),
       limit: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue(users)
     })
-    mocks.User.countDocuments.mockResolvedValue(1)
+    mockUser.countDocuments.mockResolvedValue(1)
 
     const { default: handler } = await import('~/server/api/admin/users/index.get')
     const res = await handler(createMockEvent(undefined, {}, { page: '1', limit: '20' }))
@@ -128,7 +134,7 @@ describe('API: /api/admin', () => {
       handler(createMockEvent({ isActive: false }, { id: 'admin1' }))
     ).rejects.toMatchObject({ statusCode: 400 })
 
-    mocks.User.findByIdAndUpdate.mockReturnValue({ select: vi.fn().mockResolvedValue(null) })
+    mockUser.findByIdAndUpdate.mockReturnValue({ select: vi.fn().mockResolvedValue(null) })
     await expect(
       handler(createMockEvent({ isActive: false }, { id: 'missing' }))
     ).rejects.toMatchObject({ statusCode: 404 })
@@ -142,11 +148,11 @@ describe('API: /api/admin', () => {
       createdAt: new Date(),
       updatedAt: new Date()
     }
-    mocks.User.findByIdAndUpdate.mockReturnValue({ select: vi.fn().mockResolvedValue(updatedUser) })
+    mockUser.findByIdAndUpdate.mockReturnValue({ select: vi.fn().mockResolvedValue(updatedUser) })
     const res = await handler(createMockEvent({ isActive: false, role: 'user' }, { id: 'u2' }))
 
     expect(res.success).toBe(true)
-    expect(mocks.logAction).toHaveBeenCalledWith(
+    expect(mockLogAction).toHaveBeenCalledWith(
       expect.anything(),
       'admin1',
       'admin@test.com',
@@ -158,7 +164,7 @@ describe('API: /api/admin', () => {
   })
 
   it('config get/put works and requires key', async () => {
-    mocks.SystemConfig.find.mockReturnValue({
+    mockSystemConfig.find.mockReturnValue({
       sort: vi
         .fn()
         .mockResolvedValue([
@@ -174,8 +180,8 @@ describe('API: /api/admin', () => {
       statusCode: 400
     })
 
-    mocks.SystemConfig.findOne.mockResolvedValue({ value: 'old' })
-    mocks.SystemConfig.findOneAndUpdate.mockResolvedValue({
+    mockSystemConfig.findOne.mockResolvedValue({ value: 'old' })
+    mockSystemConfig.findOneAndUpdate.mockResolvedValue({
       key: 'k',
       value: 'v2',
       description: 'd2',
@@ -185,7 +191,7 @@ describe('API: /api/admin', () => {
 
     const res = await putHandler(createMockEvent({ key: 'k', value: 'v2', description: 'd2' }))
     expect(res.success).toBe(true)
-    expect(mocks.logAction).toHaveBeenCalledWith(
+    expect(mockLogAction).toHaveBeenCalledWith(
       expect.anything(),
       'admin1',
       'admin@test.com',
@@ -199,19 +205,19 @@ describe('API: /api/admin', () => {
   it('backup endpoint exports data and sets download headers', async () => {
     const { default: handler } = await import('~/server/api/admin/backup.get')
 
-    mocks.User.find.mockReturnValue({
+    mockUser.find.mockReturnValue({
       select: vi.fn().mockReturnThis(),
       lean: vi.fn().mockResolvedValue([{ id: 1 }])
     })
-    mocks.Transaction.find.mockReturnValue({
+    mockTransaction.find.mockReturnValue({
       lean: vi.fn().mockResolvedValue([{ id: 1 }, { id: 2 }])
     })
-    mocks.Note.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([]) })
-    mocks.Todo.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([{ id: 1 }]) })
-    mocks.Bookmark.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([]) })
-    mocks.Snippet.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([]) })
-    mocks.Category.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([{ id: 1 }]) })
-    mocks.Account.find.mockReturnValue({
+    mockNote.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([]) })
+    mockTodo.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([{ id: 1 }]) })
+    mockBookmark.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([]) })
+    mockSnippet.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([]) })
+    mockCategory.find.mockReturnValue({ lean: vi.fn().mockResolvedValue([{ id: 1 }]) })
+    mockAccount.find.mockReturnValue({
       lean: vi.fn().mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }])
     })
 
@@ -222,7 +228,7 @@ describe('API: /api/admin', () => {
     expect(res.data.users).toHaveLength(1)
     expect(res.data.transactions).toHaveLength(2)
     expect(event.__headers).toMatchObject({ 'Content-Type': 'application/json' })
-    expect(mocks.logAction).toHaveBeenCalledWith(
+    expect(mockLogAction).toHaveBeenCalledWith(
       expect.anything(),
       'admin1',
       'admin@test.com',
@@ -250,17 +256,17 @@ describe('API: /api/admin', () => {
       }
     ]
 
-    mocks.AuditLog.find.mockReturnValue({
+    mockAuditLog.find.mockReturnValue({
       sort: vi.fn().mockReturnThis(),
       skip: vi.fn().mockReturnThis(),
       limit: vi.fn().mockResolvedValue(logDocs)
     })
-    mocks.AuditLog.countDocuments.mockResolvedValue(1)
+    mockAuditLog.countDocuments.mockResolvedValue(1)
 
     const res = await handler(
       createMockEvent(undefined, {}, { page: '0', limit: '999', action: 'a' })
     )
-    expect(mocks.AuditLog.find).toHaveBeenCalledWith({ action: 'a' })
+    expect(mockAuditLog.find).toHaveBeenCalledWith({ action: 'a' })
     expect(res.logs[0]).toMatchObject({ id: 'l1', action: 'a' })
     expect(res.pagination).toMatchObject({ page: 1, limit: 100, total: 1, totalPages: 1 })
   })

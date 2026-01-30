@@ -5,9 +5,11 @@ export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
 
   // 查询用户所属团队
-  const team = await (Team as any).findOne({
-    members: { $elemMatch: { userId: user.id } }
-  }).lean()
+  const team = await (Team as any)
+    .findOne({
+      members: { $elemMatch: { userId: user.id } }
+    })
+    .lean()
 
   if (!team) {
     return null
@@ -17,10 +19,7 @@ export default defineEventHandler(async (event) => {
   const memberIds = team.members.map((m: any) => m.userId)
 
   // 批量查询用户信息
-  const users = await (User as any).find(
-    { _id: { $in: memberIds } },
-    'name email'
-  ).lean()
+  const users = await (User as any).find({ _id: { $in: memberIds } }, 'name email').lean()
 
   // 构建 userId -> { name, email } 映射
   const userMap = (users as any[]).reduce((acc: any, u: any) => {

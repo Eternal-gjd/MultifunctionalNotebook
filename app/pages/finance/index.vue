@@ -400,10 +400,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, inject, watch } from 'vue'
 
 const toast = useToast()
 const { confirm } = useConfirm()
+
+// 获取团队模式状态
+const teamMode = inject<Ref<boolean>>('teamMode', ref(false))
 
 const currentDate = ref(new Date())
 const currentYear = computed(() => currentDate.value.getFullYear())
@@ -494,7 +497,11 @@ async function fetchData() {
   loading.value = true
   try {
     // Fetch stats
-    const statsQuery: any = { year: currentYear.value, month: currentMonth.value }
+    const statsQuery: any = { 
+      year: currentYear.value, 
+      month: currentMonth.value,
+      teamMode: teamMode.value ? 'true' : undefined
+    }
     if (customStartDate.value && customEndDate.value) {
       statsQuery.startDate = startDate.value
       statsQuery.endDate = endDate.value
@@ -510,7 +517,8 @@ async function fetchData() {
       query: {
         startDate: startDate.value,
         endDate: endDate.value,
-        limit: 1000 // Get all for the range
+        limit: 1000, // Get all for the range
+        teamMode: teamMode.value ? 'true' : undefined
       }
     })
     transactions.value = (txData as any).transactions
@@ -520,6 +528,11 @@ async function fetchData() {
     loading.value = false
   }
 }
+
+// 监听团队模式变化，重新获取数据
+watch(teamMode, () => {
+  fetchData()
+})
 
 function changeMonth(delta: number) {
   const d = new Date(currentDate.value)

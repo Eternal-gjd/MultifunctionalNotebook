@@ -1,13 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+const mockGetServerSession = vi.fn()
+vi.mock('#auth', () => ({ getServerSession: mockGetServerSession }))
+
 import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
-// Import after mocking '#auth'.
-import { getServerSession } from '#auth'
-import { requireAuth, requireAdmin } from '~/server/utils/auth'
-
 installNitroTestGlobals()
-
-vi.mock('#auth', () => ({ getServerSession: vi.fn() }))
 
 describe('server/utils/auth', () => {
   beforeEach(() => {
@@ -15,7 +13,8 @@ describe('server/utils/auth', () => {
   })
 
   it('requireAuth returns user when session exists', async () => {
-    ;(getServerSession as any).mockResolvedValue({
+    const { requireAuth } = await import('~/server/utils/auth')
+    mockGetServerSession.mockResolvedValue({
       user: { id: 'u1', email: 'test@test.com', name: 'Test', role: 'user' }
     })
 
@@ -24,19 +23,22 @@ describe('server/utils/auth', () => {
   })
 
   it('requireAuth throws 401 when no session', async () => {
-    ;(getServerSession as any).mockResolvedValue(null)
+    const { requireAuth } = await import('~/server/utils/auth')
+    mockGetServerSession.mockResolvedValue(null)
     await expect(requireAuth(createMockEvent())).rejects.toMatchObject({ statusCode: 401 })
   })
 
   it('requireAuth throws 401 when session user has no id', async () => {
-    ;(getServerSession as any).mockResolvedValue({
+    const { requireAuth } = await import('~/server/utils/auth')
+    mockGetServerSession.mockResolvedValue({
       user: { email: 'test@test.com', name: 'Test', role: 'user' }
     })
     await expect(requireAuth(createMockEvent())).rejects.toMatchObject({ statusCode: 401 })
   })
 
   it('requireAdmin returns user when role is admin', async () => {
-    ;(getServerSession as any).mockResolvedValue({
+    const { requireAdmin } = await import('~/server/utils/auth')
+    mockGetServerSession.mockResolvedValue({
       user: { id: 'admin1', email: 'admin@test.com', name: 'Admin', role: 'admin' }
     })
 
@@ -45,7 +47,8 @@ describe('server/utils/auth', () => {
   })
 
   it('requireAdmin throws 403 when role is not admin', async () => {
-    ;(getServerSession as any).mockResolvedValue({
+    const { requireAdmin } = await import('~/server/utils/auth')
+    mockGetServerSession.mockResolvedValue({
       user: { id: 'u1', email: 'test@test.com', name: 'Test', role: 'user' }
     })
     await expect(requireAdmin(createMockEvent())).rejects.toMatchObject({ statusCode: 403 })

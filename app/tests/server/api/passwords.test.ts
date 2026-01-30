@@ -1,34 +1,39 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-installNitroTestGlobals()
+const mockUser = {
+  findById: vi.fn(),
+  findByIdAndUpdate: vi.fn()
+}
+const mockPassword = {
+  find: vi.fn(),
+  distinct: vi.fn(),
+  create: vi.fn(),
+  findOneAndUpdate: vi.fn(),
+  findOneAndDelete: vi.fn(),
+  deleteMany: vi.fn()
+}
+const mockRequireAuth = vi
+  .fn()
+  .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
 
-const mocks = vi.hoisted(() => {
-  return {
-    User: {
-      findById: vi.fn(),
-      findByIdAndUpdate: vi.fn()
-    },
-    Password: {
-      find: vi.fn(),
-      distinct: vi.fn(),
-      create: vi.fn(),
-      findOneAndUpdate: vi.fn(),
-      findOneAndDelete: vi.fn(),
-      deleteMany: vi.fn()
-    },
-    requireAuth: vi
-      .fn()
-      .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' }),
-    generateRecoveryCode: vi.fn().mockReturnValue({
-      code: 'ABCDEFGHJKLMNPQRS',
-      formatted: 'ABCD-EFGH-JKLM-NPQRS'.slice(0, 19) // defensive; overwritten below
-    })
-  }
-})
-
-vi.mock('~/server/models', () => ({ User: mocks.User, Password: mocks.Password }))
-vi.mock('~/server/utils/auth', () => ({ requireAuth: mocks.requireAuth }))
+vi.mock('~/server/models', () => ({
+  User: mockUser,
+  Password: mockPassword,
+  Transaction: { find: vi.fn(), countDocuments: vi.fn(), aggregate: vi.fn() },
+  Category: { find: vi.fn() },
+  Account: { find: vi.fn() },
+  Bookmark: { find: vi.fn() },
+  Todo: { find: vi.fn() },
+  Note: { find: vi.fn() },
+  Snippet: { find: vi.fn() },
+  SystemConfig: { find: vi.fn() },
+  AuditLog: { find: vi.fn() },
+  Team: { findOne: vi.fn() }
+}))
+vi.mock('~/server/utils/auth', () => ({
+  requireAuth: mockRequireAuth,
+  requireAdmin: vi.fn()
+}))
 vi.mock('~/server/utils/secureRandom', () => ({
   generateRecoveryCode: vi.fn().mockReturnValue({
     code: 'ABCDEFGHJKLMNPQR',
@@ -36,15 +41,19 @@ vi.mock('~/server/utils/secureRandom', () => ({
   })
 }))
 
-const bcryptMocks = vi.hoisted(() => ({
+const bcryptMocks = {
   genSalt: vi.fn(),
   hash: vi.fn(),
   compare: vi.fn()
-}))
+}
 
 vi.mock('bcryptjs', () => ({
   default: bcryptMocks
 }))
+
+import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
+
+installNitroTestGlobals()
 
 function chainSelect<T extends object>(doc: T | null) {
   return {
@@ -61,12 +70,7 @@ function chainFind<T>(rows: T[]) {
 
 describe('API: /api/passwords', () => {
   beforeEach(() => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'))
     vi.clearAllMocks()
-  })
-  afterEach(() => {
-    vi.useRealTimers()
   })
 
   it('setup.post creates master password and returns recovery code', async () => {
@@ -79,16 +83,16 @@ describe('API: /api/passwords', () => {
       handler(createMockEvent({ masterPassword: 'short', confirmPassword: 'short' }))
     ).rejects.toMatchObject({ statusCode: 400 })
 
-    mocks.User.findById.mockResolvedValue({ _id: 'user1', masterPasswordHash: null })
+    mockUser.findById.mockResolvedValue({ _id: 'user1', masterPasswordHash: null })
     bcryptMocks.genSalt.mockResolvedValue('salt')
     bcryptMocks.hash.mockResolvedValueOnce('masterHash').mockResolvedValueOnce('recoveryHash')
-    mocks.User.findByIdAndUpdate.mockResolvedValue({})
+    mockUser.findByIdAndUpdate.mockResolvedValue({})
 
     const res = await handler(
       createMockEvent({ masterPassword: 'password123', confirmPassword: 'password123' })
     )
     expect(res).toMatchObject({ success: true, recoveryCode: 'ABCD-EFGH-JKLM-NPQR' })
-    expect(mocks.User.findByIdAndUpdate).toHaveBeenCalledWith(
+    expect(mockUser.findByIdAndUpdate).toHaveBeenCalledWith(
       'user1',
       expect.objectContaining({
         masterPasswordHash: 'masterHash',
@@ -104,27 +108,27 @@ describe('API: /api/passwords', () => {
 
     await expect(handler(createMockEvent({}))).rejects.toMatchObject({ statusCode: 400 })
 
-    mocks.User.findById.mockResolvedValue(null)
+    mockUser.findById.mockResolvedValue(null)
     await expect(handler(createMockEvent({ masterPassword: 'x' }))).rejects.toMatchObject({
       statusCode: 404
     })
 
-    mocks.User.findById.mockResolvedValue({ _id: 'user1', masterPasswordHash: null })
+    mockUser.findById.mockResolvedValue({ _id: 'user1', masterPasswordHash: null })
     await expect(handler(createMockEvent({ masterPassword: 'x' }))).rejects.toMatchObject({
       statusCode: 400
     })
 
-    mocks.User.findById.mockResolvedValue({ _id: 'user1', masterPasswordHash: 'hash' })
+    mockUser.findById.mockResolvedValue({ _id: 'user1', masterPasswordHash: 'hash' })
     bcryptMocks.compare.mockResolvedValue(false)
     await expect(handler(createMockEvent({ masterPassword: 'bad' }))).rejects.toMatchObject({
       statusCode: 401
     })
 
     bcryptMocks.compare.mockResolvedValue(true)
-    mocks.User.findByIdAndUpdate.mockResolvedValue({})
+    mockUser.findByIdAndUpdate.mockResolvedValue({})
     const res = await handler(createMockEvent({ masterPassword: 'ok' }))
     expect(res).toMatchObject({ success: true })
-    expect(mocks.User.findByIdAndUpdate).toHaveBeenCalledWith('user1', {
+    expect(mockUser.findByIdAndUpdate).toHaveBeenCalledWith('user1', {
       vaultUnlockedAt: expect.any(Date)
     })
   })
@@ -132,11 +136,11 @@ describe('API: /api/passwords', () => {
   it('status.get reports hasMasterPassword and isUnlocked', async () => {
     const { default: handler } = await import('~/server/api/passwords/status.get')
 
-    mocks.User.findById.mockReturnValue(chainSelect(null) as any)
+    mockUser.findById.mockReturnValue(chainSelect(null) as any)
     await expect(handler(createMockEvent())).rejects.toMatchObject({ statusCode: 404 })
 
     // Unlocked within 5 minutes.
-    mocks.User.findById.mockReturnValue(
+    mockUser.findById.mockReturnValue(
       chainSelect({
         masterPasswordHash: 'hash',
         vaultUnlockedAt: new Date(Date.now() - 2 * 60 * 1000)
@@ -148,9 +152,9 @@ describe('API: /api/passwords', () => {
 
   it('CRUD requires vault unlock + enforces 5 minute timeout', async () => {
     const unlockedAt = new Date(Date.now() - 60 * 1000)
-    mocks.User.findById.mockReturnValue(chainSelect({ vaultUnlockedAt: unlockedAt }) as any)
+    mockUser.findById.mockReturnValue(chainSelect({ vaultUnlockedAt: unlockedAt }) as any)
 
-    mocks.Password.find.mockReturnValue(
+    mockPassword.find.mockReturnValue(
       chainFind([
         {
           _id: { toString: () => 'p1' },
@@ -163,7 +167,7 @@ describe('API: /api/passwords', () => {
         }
       ])
     )
-    mocks.Password.distinct.mockResolvedValue(['默认'])
+    mockPassword.distinct.mockResolvedValue(['默认'])
 
     const { default: list } = await import('~/server/api/passwords/index.get')
     const listRes = await list(createMockEvent(undefined, {}, { category: '全部' }))
@@ -171,7 +175,7 @@ describe('API: /api/passwords', () => {
 
     const { default: create } = await import('~/server/api/passwords/index.post')
     await expect(create(createMockEvent({}))).rejects.toMatchObject({ statusCode: 400 })
-    mocks.Password.create.mockResolvedValue({
+    mockPassword.create.mockResolvedValue({
       _id: { toString: () => 'p2' },
       encryptedData: 'ed',
       iv: 'iv',
@@ -186,11 +190,11 @@ describe('API: /api/passwords', () => {
     await expect(
       update(createMockEvent({ encryptedData: 'ed', iv: 'iv', salt: 's' }, { id: '' }))
     ).rejects.toMatchObject({ statusCode: 400 })
-    mocks.Password.findOneAndUpdate.mockResolvedValue(null)
+    mockPassword.findOneAndUpdate.mockResolvedValue(null)
     await expect(
       update(createMockEvent({ encryptedData: 'ed', iv: 'iv', salt: 's' }, { id: 'missing' }))
     ).rejects.toMatchObject({ statusCode: 404 })
-    mocks.Password.findOneAndUpdate.mockResolvedValue({
+    mockPassword.findOneAndUpdate.mockResolvedValue({
       _id: { toString: () => 'p1' },
       encryptedData: 'ed',
       iv: 'iv',
@@ -208,17 +212,17 @@ describe('API: /api/passwords', () => {
     await expect(del(createMockEvent(undefined, { id: '' }))).rejects.toMatchObject({
       statusCode: 400
     })
-    mocks.Password.findOneAndDelete.mockResolvedValue(null)
+    mockPassword.findOneAndDelete.mockResolvedValue(null)
     await expect(del(createMockEvent(undefined, { id: 'missing' }))).rejects.toMatchObject({
       statusCode: 404
     })
-    mocks.Password.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 'p1' } })
+    mockPassword.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 'p1' } })
     await expect(del(createMockEvent(undefined, { id: 'p1' }))).resolves.toMatchObject({
       success: true
     })
 
     // Expired vault.
-    mocks.User.findById.mockReturnValue(
+    mockUser.findById.mockReturnValue(
       chainSelect({ vaultUnlockedAt: new Date(Date.now() - 6 * 60 * 1000) }) as any
     )
     await expect(list(createMockEvent())).rejects.toMatchObject({ statusCode: 403 })
@@ -237,7 +241,7 @@ describe('API: /api/passwords', () => {
       )
     ).rejects.toMatchObject({ statusCode: 400 })
 
-    mocks.User.findById.mockResolvedValue({ _id: 'user1', recoveryCodeHash: 'rch' })
+    mockUser.findById.mockResolvedValue({ _id: 'user1', recoveryCodeHash: 'rch' })
     bcryptMocks.compare.mockResolvedValue(false)
     await expect(
       handler(
@@ -250,10 +254,10 @@ describe('API: /api/passwords', () => {
     ).rejects.toMatchObject({ statusCode: 401 })
 
     bcryptMocks.compare.mockResolvedValue(true)
-    mocks.Password.deleteMany.mockResolvedValue({ deletedCount: 2 })
+    mockPassword.deleteMany.mockResolvedValue({ deletedCount: 2 })
     bcryptMocks.genSalt.mockResolvedValue('salt')
     bcryptMocks.hash.mockResolvedValueOnce('newMasterHash').mockResolvedValueOnce('newRecoveryHash')
-    mocks.User.findByIdAndUpdate.mockResolvedValue({})
+    mockUser.findByIdAndUpdate.mockResolvedValue({})
 
     const res = await handler(
       createMockEvent({
@@ -262,7 +266,7 @@ describe('API: /api/passwords', () => {
         confirmPassword: 'password123'
       })
     )
-    expect(mocks.Password.deleteMany).toHaveBeenCalledWith({ userId: 'user1' })
+    expect(mockPassword.deleteMany).toHaveBeenCalledWith({ userId: 'user1' })
     expect(res).toMatchObject({ success: true, recoveryCode: 'ABCD-EFGH-JKLM-NPQR' })
   })
 })

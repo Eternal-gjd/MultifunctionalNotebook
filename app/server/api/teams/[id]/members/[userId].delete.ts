@@ -36,10 +36,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // 使用 $pull 移除成员
-  await Team.findByIdAndUpdate(
-    teamId,
-    { $pull: { members: { userId: targetUserId } } }
-  )
+  await Team.findByIdAndUpdate(teamId, { $pull: { members: { userId: targetUserId } } })
 
   return { success: true }
 })

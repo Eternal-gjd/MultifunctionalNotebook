@@ -81,6 +81,13 @@
                 <polyline v-if="item.icon === 'code'" points="16 18 22 12 16 6"></polyline>
                 <polyline v-if="item.icon === 'code'" points="8 6 2 12 8 18"></polyline>
                 <path
+                  v-if="item.icon === 'users'"
+                  d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"
+                ></path>
+                <circle v-if="item.icon === 'users'" cx="9" cy="7" r="4"></circle>
+                <path v-if="item.icon === 'users'" d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path v-if="item.icon === 'users'" d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                <path
                   v-if="item.icon === 'shield'"
                   d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
                 ></path>
@@ -145,48 +152,50 @@
 
         <div class="flex items-center space-x-3">
           <!-- Theme Toggle -->
-          <button
-            class="p-2 rounded-full text-muted-foreground hover:bg-muted transition-colors"
-            title="切换主题"
-            @click="toggleDark()"
-          >
-            <svg
-              v-if="isDark"
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+          <ClientOnly>
+            <button
+              class="p-2 rounded-full text-muted-foreground hover:bg-muted transition-colors"
+              title="切换主题"
+              @click="toggleDark()"
             >
-              <circle cx="12" cy="12" r="5"></circle>
-              <line x1="12" y1="1" x2="12" y2="3"></line>
-              <line x1="12" y1="21" x2="12" y2="23"></line>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-              <line x1="1" y1="12" x2="3" y2="12"></line>
-              <line x1="21" y1="12" x2="23" y2="12"></line>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            </svg>
-            <svg
-              v-else
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-          </button>
+              <svg
+                v-if="isDark"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <svg
+                v-else
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+          </ClientOnly>
 
           <!-- Team Switcher -->
           <div
@@ -244,8 +253,11 @@
       </header>
 
       <!-- Page Content -->
-      <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
-        <slot />
+      <main class="flex-1 overflow-y-auto flex flex-col p-0 relative">
+        <div class="flex-1 p-4 sm:p-6 lg:p-8">
+          <slot />
+        </div>
+        <LayoutFooter />
       </main>
     </div>
     <UiToastContainer />
@@ -312,6 +324,7 @@ const navItems = [
   { name: '待办事项', path: '/todos', icon: 'check' },
   { name: '书签', path: '/bookmarks', icon: 'bookmark' },
   { name: '文本片段', path: '/snippets', icon: 'code' },
+  { name: '团队', path: '/teams', icon: 'users' },
   { name: '管理后台', path: '/admin', icon: 'shield', admin: true }
 ]
 </script>

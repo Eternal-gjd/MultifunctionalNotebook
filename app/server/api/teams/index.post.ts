@@ -36,11 +36,13 @@ export default defineEventHandler(async (event) => {
     name: body.name,
     inviteCode,
     inviteCodeExpiresAt,
-    members: [{
-      userId: new mongoose.Types.ObjectId(user.id),
-      role: 'owner',
-      joinedAt: new Date()
-    }]
+    members: [
+      {
+        userId: new mongoose.Types.ObjectId(user.id),
+        role: 'owner',
+        joinedAt: new Date()
+      }
+    ]
   })
 
   return {

@@ -1,27 +1,41 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+const mockBookmark = {
+  find: vi.fn(),
+  distinct: vi.fn(),
+  create: vi.fn(),
+  findOne: vi.fn(),
+  findOneAndDelete: vi.fn(),
+  findOneAndUpdate: vi.fn(),
+  deleteOne: vi.fn()
+}
+
+const mockRequireAuth = vi
+  .fn()
+  .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
+
+vi.mock('~/server/models', () => ({
+  Bookmark: mockBookmark,
+  User: { find: vi.fn(), findById: vi.fn(), countDocuments: vi.fn() },
+  Password: { find: vi.fn(), countDocuments: vi.fn() },
+  Transaction: { find: vi.fn(), countDocuments: vi.fn(), aggregate: vi.fn() },
+  Category: { find: vi.fn() },
+  Account: { find: vi.fn() },
+  Note: { find: vi.fn() },
+  Todo: { find: vi.fn() },
+  Snippet: { find: vi.fn() },
+  SystemConfig: { find: vi.fn() },
+  AuditLog: { find: vi.fn() },
+  Team: { findOne: vi.fn() }
+}))
+vi.mock('~/server/utils/auth', () => ({
+  requireAuth: mockRequireAuth,
+  requireAdmin: vi.fn()
+}))
+
 import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
-
-const mocks = vi.hoisted(() => {
-  return {
-    Bookmark: {
-      find: vi.fn(),
-      distinct: vi.fn(),
-      create: vi.fn(),
-      findOne: vi.fn(),
-      findOneAndDelete: vi.fn(),
-      findOneAndUpdate: vi.fn(),
-      deleteOne: vi.fn()
-    },
-    requireAuth: vi
-      .fn()
-      .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
-  }
-})
-
-vi.mock('~/server/models', () => ({ Bookmark: mocks.Bookmark }))
-vi.mock('~/server/utils/auth', () => ({ requireAuth: mocks.requireAuth }))
 
 function chainFind<T>(rows: T[]) {
   return {
@@ -36,7 +50,8 @@ describe('API: /api/bookmarks', () => {
   })
 
   it('GET returns bookmarks with filters', async () => {
-    mocks.Bookmark.find.mockReturnValue(
+    const { default: handler } = await import('~/server/api/bookmarks/index.get')
+    mockBookmark.find.mockReturnValue(
       chainFind([
         {
           _id: { toString: () => 'b1' },
@@ -54,14 +69,13 @@ describe('API: /api/bookmarks', () => {
         }
       ])
     )
-    mocks.Bookmark.distinct.mockResolvedValue(['Work', '', null])
+    mockBookmark.distinct.mockResolvedValue(['Work', '', null])
 
-    const { default: handler } = await import('~/server/api/bookmarks/index.get')
     const result = await handler(
       createMockEvent(undefined, {}, { category: 'Work', search: 'exa' })
     )
 
-    expect(mocks.Bookmark.find).toHaveBeenCalledWith(
+    expect(mockBookmark.find).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'user1',
         category: 'Work',
@@ -117,13 +131,12 @@ describe('API: /api/bookmarks', () => {
   })
 
   it('POST /import imports unique valid bookmarks and reports errors', async () => {
+    const { default: handler } = await import('~/server/api/bookmarks/import.post')
     // Existing URLs contains one duplicate.
-    mocks.Bookmark.find.mockReturnValue({
+    mockBookmark.find.mockReturnValue({
       lean: vi.fn().mockResolvedValue([{ url: 'https://dupe.com' }])
     })
-    mocks.Bookmark.create.mockResolvedValue({})
-
-    const { default: handler } = await import('~/server/api/bookmarks/import.post')
+    mockBookmark.create.mockResolvedValue({})
 
     await expect(handler(createMockEvent({ bookmarks: 'nope' }))).rejects.toMatchObject({
       statusCode: 400
@@ -141,7 +154,7 @@ describe('API: /api/bookmarks', () => {
       })
     )
 
-    expect(mocks.Bookmark.create).toHaveBeenCalledTimes(1)
+    expect(mockBookmark.create).toHaveBeenCalledTimes(1)
     expect(result).toMatchObject({ imported: 1, skipped: 2 })
     expect(result.errors.length).toBe(2)
   })
@@ -151,7 +164,7 @@ describe('API: /api/bookmarks', () => {
     await expect(handler(createMockEvent({}))).rejects.toMatchObject({ statusCode: 400 })
 
     const now = new Date('2026-01-01T00:00:00.000Z')
-    mocks.Bookmark.create.mockResolvedValue({
+    mockBookmark.create.mockResolvedValue({
       _id: { toString: () => 'b2' },
       url: 'https://x.com',
       title: 'X',
@@ -172,7 +185,7 @@ describe('API: /api/bookmarks', () => {
   it('PUT updates bookmark and increments visitCount when visited', async () => {
     const { default: handler } = await import('~/server/api/bookmarks/[id].put')
 
-    mocks.Bookmark.findOne.mockResolvedValue(null)
+    mockBookmark.findOne.mockResolvedValue(null)
     await expect(handler(createMockEvent({ title: 'T' }, { id: 'missing' }))).rejects.toMatchObject(
       { statusCode: 404 }
     )
@@ -192,7 +205,7 @@ describe('API: /api/bookmarks', () => {
       updatedAt: new Date(),
       save: vi.fn().mockResolvedValue(undefined)
     }
-    mocks.Bookmark.findOne.mockResolvedValue(bookmark)
+    mockBookmark.findOne.mockResolvedValue(bookmark)
 
     const res = await handler(createMockEvent({ title: 'New', visited: true }, { id: 'b3' }))
     expect(bookmark.title).toBe('New')
@@ -204,12 +217,12 @@ describe('API: /api/bookmarks', () => {
   it('DELETE removes bookmark and 404s when missing', async () => {
     const { default: handler } = await import('~/server/api/bookmarks/[id].delete')
 
-    mocks.Bookmark.findOneAndDelete.mockResolvedValue(null)
+    mockBookmark.findOneAndDelete.mockResolvedValue(null)
     await expect(handler(createMockEvent(undefined, { id: 'missing' }))).rejects.toMatchObject({
       statusCode: 404
     })
 
-    mocks.Bookmark.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 'b1' } })
+    mockBookmark.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 'b1' } })
     await expect(handler(createMockEvent(undefined, { id: 'b1' }))).resolves.toEqual({
       success: true
     })

@@ -14,9 +14,11 @@ export default defineEventHandler(async (event) => {
   let userMap: Record<string, string> = { [user.id]: user.name }
 
   if (teamMode) {
-    const team = await (Team as any).findOne({
-      members: { $elemMatch: { userId: user.id } }
-    }).lean()
+    const team = await (Team as any)
+      .findOne({
+        members: { $elemMatch: { userId: user.id } }
+      })
+      .lean()
 
     if (team && team.modulePermissions.includes('bookmarks')) {
       const memberIds = team.members.map((m: any) => m.userId.toString())
@@ -25,10 +27,7 @@ export default defineEventHandler(async (event) => {
       const memberObjectIds = memberIds.map((id: string) => new mongoose.Types.ObjectId(id))
 
       // 批量查询用户信息
-      const users = await (User as any).find(
-        { _id: { $in: memberObjectIds } },
-        'name'
-      ).lean()
+      const users = await (User as any).find({ _id: { $in: memberObjectIds } }, 'name').lean()
 
       userMap = (users as any[]).reduce((acc: any, u: any) => {
         acc[u._id.toString()] = u.name
@@ -64,11 +63,12 @@ export default defineEventHandler(async (event) => {
       category: b.category,
       notes: b.notes,
       visitCount: b.visitCount,
-      lastVisitedAt: b.lastVisitedAt,
       createdAt: b.createdAt,
       updatedAt: b.updatedAt,
-      ownerId: b.userId.toString(),
-      ownerName: userMap[b.userId.toString()] || '未知用户'
+      ...(teamMode && {
+        ownerId: b.userId.toString(),
+        ownerName: userMap[b.userId.toString()] || '未知用户'
+      })
     })),
     categories: ['全部', ...categories.filter(Boolean)]
   }

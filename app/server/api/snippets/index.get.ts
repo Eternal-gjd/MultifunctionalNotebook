@@ -15,9 +15,11 @@ export default defineEventHandler(async (event) => {
   let userMap: Record<string, string> = { [user.id]: user.name }
 
   if (teamMode) {
-    const team = await (Team as any).findOne({
-      members: { $elemMatch: { userId: user.id } }
-    }).lean()
+    const team = await (Team as any)
+      .findOne({
+        members: { $elemMatch: { userId: user.id } }
+      })
+      .lean()
 
     if (team && team.modulePermissions.includes('snippets')) {
       const memberIds = team.members.map((m: any) => m.userId.toString())
@@ -25,10 +27,7 @@ export default defineEventHandler(async (event) => {
 
       const memberObjectIds = memberIds.map((id: string) => new mongoose.Types.ObjectId(id))
 
-      const users = await (User as any).find(
-        { _id: { $in: memberObjectIds } },
-        'name'
-      ).lean()
+      const users = await (User as any).find({ _id: { $in: memberObjectIds } }, 'name').lean()
 
       userMap = (users as any[]).reduce((acc: any, u: any) => {
         acc[u._id.toString()] = u.name
@@ -55,7 +54,9 @@ export default defineEventHandler(async (event) => {
 
   const snippets = await (Snippet as any).find(filter).sort(sortOption).lean()
 
-  const categories = await (mongoose.model('Snippet') as any).distinct('category', { userId: filter.userId })
+  const categories = await (Snippet as any).distinct('category', {
+    userId: filter.userId
+  })
 
   return {
     snippets: snippets.map((s) => ({
@@ -64,11 +65,12 @@ export default defineEventHandler(async (event) => {
       content: s.content,
       category: s.category,
       copyCount: s.copyCount,
-      lastCopiedAt: s.lastCopiedAt,
       createdAt: s.createdAt,
       updatedAt: s.updatedAt,
-      ownerId: s.userId.toString(),
-      ownerName: userMap[s.userId.toString()] || '未知用户'
+      ...(teamMode && {
+        ownerId: s.userId.toString(),
+        ownerName: userMap[s.userId.toString()] || '未知用户'
+      })
     })),
     categories: ['全部', ...categories.filter(Boolean)]
   }

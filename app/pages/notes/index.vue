@@ -401,6 +401,7 @@
 </template>
 
 <script setup lang="ts">
+import { inject, watch, type Ref } from 'vue'
 import MarkdownToolbar, { type ToolbarAction } from '~/components/notes/MarkdownToolbar.vue'
 
 definePageMeta({
@@ -409,6 +410,9 @@ definePageMeta({
 
 const toast = useToast()
 const { confirm } = useConfirm()
+
+// 获取团队模式状态
+const teamMode = inject<Ref<boolean>>('teamMode', ref(false))
 
 interface NoteItem {
   id: string
@@ -643,7 +647,8 @@ async function fetchNotes() {
       query: {
         category: selectedCategory.value,
         search: searchQuery.value || undefined,
-        favorite: showFavorites.value || undefined
+        favorite: showFavorites.value || undefined,
+        teamMode: teamMode.value ? 'true' : undefined
       }
     })) as { notes: NoteItem[]; categories: string[] }
     notes.value = data.notes
@@ -664,6 +669,11 @@ async function fetchNotes() {
     loading.value = false
   }
 }
+
+// 监听团队模式变化
+watch(teamMode, () => {
+  fetchNotes()
+})
 
 function selectNote(note: NoteItem) {
   selectedNote.value = note

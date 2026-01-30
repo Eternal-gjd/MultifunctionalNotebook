@@ -350,9 +350,14 @@
 </template>
 
 <script setup lang="ts">
+import { inject, watch, type Ref } from 'vue'
+
 definePageMeta({
   layout: 'default'
 })
+
+// 获取团队模式状态
+const teamMode = inject<Ref<boolean>>('teamMode', ref(false))
 
 interface BookmarkItem {
   id: string
@@ -431,7 +436,8 @@ async function fetchBookmarks() {
     const data = (await ($fetch as any)('/api/bookmarks', {
       query: {
         category: selectedCategory.value,
-        search: searchQuery.value || undefined
+        search: searchQuery.value || undefined,
+        teamMode: teamMode.value ? 'true' : undefined
       }
     })) as { bookmarks: BookmarkItem[]; categories: string[] }
     bookmarks.value = data.bookmarks
@@ -442,6 +448,11 @@ async function fetchBookmarks() {
     loading.value = false
   }
 }
+
+// 监听团队模式变化
+watch(teamMode, () => {
+  fetchBookmarks()
+})
 
 async function fetchAndAdd() {
   if (!newUrl.value) return

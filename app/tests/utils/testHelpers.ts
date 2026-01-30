@@ -2,6 +2,23 @@ import { vi } from 'vitest'
 
 type Role = 'user' | 'admin'
 
+// Setup DOM globals for Bun
+export async function setupDOM() {
+  if (!(globalThis as any).window) {
+    const { Window } = await import('happy-dom')
+    const window = new Window()
+    Object.assign(globalThis, {
+      window,
+      document: window.document,
+      navigator: window.navigator,
+      Node: window.Node,
+      Element: window.Element,
+      HTMLElement: window.HTMLElement,
+      SVGElement: (window as any).SVGElement || window.Element
+    })
+  }
+}
+
 // Installs minimal Nuxt/Nitro auto-imported globals used by server handlers.
 export function installNitroTestGlobals() {
   const g = globalThis as any

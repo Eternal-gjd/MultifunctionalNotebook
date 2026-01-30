@@ -1,25 +1,41 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+const mockSnippet = {
+  find: vi.fn(),
+  distinct: vi.fn(),
+  create: vi.fn(),
+  findOne: vi.fn(),
+  findOneAndDelete: vi.fn()
+}
+const mockRequireAuth = vi.fn().mockResolvedValue({
+  id: 'user1',
+  email: 'test@test.com',
+  role: 'user',
+  name: 'Test'
+})
+
+vi.mock('~/server/models', () => ({
+  Snippet: mockSnippet,
+  User: { find: vi.fn(), findById: vi.fn(), countDocuments: vi.fn() },
+  Password: { find: vi.fn(), countDocuments: vi.fn() },
+  Transaction: { find: vi.fn(), countDocuments: vi.fn(), aggregate: vi.fn() },
+  Category: { find: vi.fn() },
+  Account: { find: vi.fn() },
+  Bookmark: { find: vi.fn() },
+  Todo: { find: vi.fn() },
+  Note: { find: vi.fn() },
+  SystemConfig: { find: vi.fn() },
+  AuditLog: { find: vi.fn() },
+  Team: { findOne: vi.fn() }
+}))
+vi.mock('~/server/utils/auth', () => ({
+  requireAuth: mockRequireAuth,
+  requireAdmin: vi.fn()
+}))
+
 import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
-
-const mocks = vi.hoisted(() => {
-  return {
-    Snippet: {
-      find: vi.fn(),
-      distinct: vi.fn(),
-      create: vi.fn(),
-      findOne: vi.fn(),
-      findOneAndDelete: vi.fn()
-    },
-    requireAuth: vi
-      .fn()
-      .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
-  }
-})
-
-vi.mock('~/server/models', () => ({ Snippet: mocks.Snippet }))
-vi.mock('~/server/utils/auth', () => ({ requireAuth: mocks.requireAuth }))
 
 describe('API: /api/snippets', () => {
   beforeEach(() => {
@@ -27,11 +43,11 @@ describe('API: /api/snippets', () => {
   })
 
   it('GET supports sorting by copyCount', async () => {
-    const sortSpy = vi.fn().mockReturnThis()
-    mocks.Snippet.find.mockReturnValue({ sort: sortSpy, lean: vi.fn().mockResolvedValue([]) })
-    mocks.Snippet.distinct.mockResolvedValue([])
-
     const { default: handler } = await import('~/server/api/snippets/index.get')
+    const sortSpy = vi.fn().mockReturnThis()
+    mockSnippet.find.mockReturnValue({ sort: sortSpy, lean: vi.fn().mockResolvedValue([]) })
+    mockSnippet.distinct.mockResolvedValue([])
+
     await handler(createMockEvent(undefined, {}, { sortBy: 'copyCount' }))
     expect(sortSpy).toHaveBeenCalledWith({ copyCount: -1, createdAt: -1 })
   })
@@ -45,7 +61,7 @@ describe('API: /api/snippets', () => {
       statusCode: 400
     })
 
-    mocks.Snippet.create.mockResolvedValue({
+    mockSnippet.create.mockResolvedValue({
       _id: { toString: () => 's1' },
       title: 'T',
       content: 'C',
@@ -62,7 +78,7 @@ describe('API: /api/snippets', () => {
   it('PUT updates and increments copy count when copied=true', async () => {
     const { default: handler } = await import('~/server/api/snippets/[id].put')
 
-    mocks.Snippet.findOne.mockResolvedValue(null)
+    mockSnippet.findOne.mockResolvedValue(null)
     await expect(handler(createMockEvent({}, { id: 'missing' }))).rejects.toMatchObject({
       statusCode: 404
     })
@@ -78,7 +94,7 @@ describe('API: /api/snippets', () => {
       updatedAt: new Date(),
       save: vi.fn().mockResolvedValue(undefined)
     }
-    mocks.Snippet.findOne.mockResolvedValue(snippet)
+    mockSnippet.findOne.mockResolvedValue(snippet)
 
     const updated = await handler(createMockEvent({ title: 'New', copied: true }, { id: 's2' }))
     expect(snippet.title).toBe('New')
@@ -90,12 +106,12 @@ describe('API: /api/snippets', () => {
   it('DELETE removes snippet and 404s when missing', async () => {
     const { default: handler } = await import('~/server/api/snippets/[id].delete')
 
-    mocks.Snippet.findOneAndDelete.mockResolvedValue(null)
+    mockSnippet.findOneAndDelete.mockResolvedValue(null)
     await expect(handler(createMockEvent(undefined, { id: 'missing' }))).rejects.toMatchObject({
       statusCode: 404
     })
 
-    mocks.Snippet.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 's1' } })
+    mockSnippet.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 's1' } })
     await expect(handler(createMockEvent(undefined, { id: 's1' }))).resolves.toEqual({
       success: true
     })

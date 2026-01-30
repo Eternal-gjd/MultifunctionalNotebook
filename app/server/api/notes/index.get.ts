@@ -15,9 +15,11 @@ export default defineEventHandler(async (event) => {
   let categoryFilter: any = { userId: user.id }
 
   if (teamMode) {
-    const team = await (Team as any).findOne({
-      members: { $elemMatch: { userId: user.id } }
-    }).lean()
+    const team = await (Team as any)
+      .findOne({
+        members: { $elemMatch: { userId: user.id } }
+      })
+      .lean()
 
     if (team && team.modulePermissions.includes('notes')) {
       const memberIds = team.members.map((m: any) => m.userId.toString())
@@ -25,10 +27,7 @@ export default defineEventHandler(async (event) => {
       categoryFilter = { userId: { $in: memberIds } }
 
       // 批量查询用户信息
-      const users = await (User as any).find(
-        { _id: { $in: memberIds } },
-        'name'
-      ).lean()
+      const users = await (User as any).find({ _id: { $in: memberIds } }, 'name').lean()
 
       userMap = (users as any[]).reduce((acc: any, u: any) => {
         acc[u._id.toString()] = u.name
@@ -66,8 +65,10 @@ export default defineEventHandler(async (event) => {
       isFavorite: n.isFavorite,
       createdAt: n.createdAt,
       updatedAt: n.updatedAt,
-      ownerId: (n as any).userId.toString(),
-      ownerName: userMap[(n as any).userId.toString()] || '未知用户'
+      ...(teamMode && {
+        ownerId: (n as any).userId.toString(),
+        ownerName: userMap[(n as any).userId.toString()] || '未知用户'
+      })
     })),
     categories: ['全部', ...categories.filter(Boolean)]
   }

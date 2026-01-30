@@ -3,15 +3,11 @@ import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelper
 
 installNitroTestGlobals()
 
-const mocks = vi.hoisted(() => {
-  return {
-    AuditLog: {
-      create: vi.fn()
-    }
-  }
-})
+const mockAuditLog = {
+  create: vi.fn()
+}
 
-vi.mock('~/server/models/AuditLog', () => ({ AuditLog: mocks.AuditLog }))
+vi.mock('~/server/models/AuditLog', () => ({ AuditLog: mockAuditLog }))
 
 describe('server/utils/auditLog', () => {
   beforeEach(() => {
@@ -25,7 +21,7 @@ describe('server/utils/auditLog', () => {
     const event = createMockEvent()
     await logAction(event, 'u1', 'u@test.com', 'note.create', 'note', 'n1', { x: 1 })
 
-    expect(mocks.AuditLog.create).toHaveBeenCalledWith(
+    expect(mockAuditLog.create).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'u1',
         userEmail: 'u@test.com',

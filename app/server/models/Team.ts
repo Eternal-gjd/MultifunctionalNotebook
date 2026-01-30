@@ -18,22 +18,25 @@ export interface ITeam extends Document {
   updatedAt: Date
 }
 
-const TeamMemberSchema = new Schema<ITeamMember>({
-  userId: {
-    type: Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+const TeamMemberSchema = new Schema<ITeamMember>(
+  {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
+    role: {
+      type: String,
+      enum: ['owner', 'member'],
+      required: true
+    },
+    joinedAt: {
+      type: Date,
+      default: Date.now
+    }
   },
-  role: {
-    type: String,
-    enum: ['owner', 'member'],
-    required: true
-  },
-  joinedAt: {
-    type: Date,
-    default: Date.now
-  }
-}, { _id: false })
+  { _id: false }
+)
 
 const TeamSchema = new Schema<ITeam>(
   {
@@ -44,8 +47,7 @@ const TeamSchema = new Schema<ITeam>(
     },
     inviteCode: {
       type: String,
-      required: true,
-      unique: true
+      required: true
     },
     inviteCodeExpiresAt: {
       type: Date,

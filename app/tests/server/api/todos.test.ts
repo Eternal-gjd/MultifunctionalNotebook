@@ -1,49 +1,53 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
+const mockTodo = (globalThis as any).mockTodo = {
+  find: vi.fn(),
+  distinct: vi.fn(),
+  create: vi.fn(),
+  findOne: vi.fn(),
+  findOneAndDelete: vi.fn(),
+  deleteMany: vi.fn(),
+  updateMany: vi.fn()
+}
+
+const mockRequireAuth = (globalThis as any).mockRequireAuth = vi
+  .fn()
+  .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
+
+vi.mock('~/server/models', () => ({
+  Todo: (globalThis as any).mockTodo,
+  User: (globalThis as any).mockUser || { find: vi.fn() },
+  Password: (globalThis as any).mockPassword || { find: vi.fn() },
+  Transaction: (globalThis as any).mockTransaction || { find: vi.fn() },
+  Category: (globalThis as any).mockCategory || { find: vi.fn() },
+  Account: (globalThis as any).mockAccount || { find: vi.fn() },
+  Note: (globalThis as any).mockNote || { find: vi.fn() },
+  Bookmark: (globalThis as any).mockBookmark || { find: vi.fn() },
+  Snippet: (globalThis as any).mockSnippet || { find: vi.fn() },
+  SystemConfig: (globalThis as any).mockSystemConfig || { find: vi.fn() },
+  AuditLog: (globalThis as any).mockAuditLog || { find: vi.fn() },
+  Team: (globalThis as any).mockTeam || { findOne: vi.fn() }
+}))
+vi.mock('~/server/utils/auth', () => ({
+  requireAuth: (globalThis as any).mockRequireAuth,
+  requireAdmin: (globalThis as any).mockRequireAdmin || vi.fn()
+}))
+
 import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
 
-const mocks = vi.hoisted(() => {
-  return {
-    Todo: {
-      find: vi.fn(),
-      distinct: vi.fn(),
-      create: vi.fn(),
-      findOne: vi.fn(),
-      findOneAndDelete: vi.fn(),
-      deleteMany: vi.fn(),
-      updateMany: vi.fn()
-    },
-    requireAuth: vi
-      .fn()
-      .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
-  }
-})
-
-vi.mock('~/server/models', () => ({ Todo: mocks.Todo }))
-vi.mock('~/server/utils/auth', () => ({ requireAuth: mocks.requireAuth }))
-
-function chainFind<T>(rows: T[]) {
-  return {
-    sort: vi.fn().mockReturnThis(),
-    lean: vi.fn().mockResolvedValue(rows)
-  }
-}
-
 describe('API: /api/todos', () => {
   beforeEach(() => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'))
     vi.clearAllMocks()
-  })
-  afterEach(() => {
-    vi.useRealTimers()
   })
 
   it('GET filters and returns todos', async () => {
+    const { default: handler } = await import('~/server/api/todos/index.get')
     const now = new Date('2026-01-01T00:00:00.000Z')
-    mocks.Todo.find.mockReturnValue(
-      chainFind([
+    mockTodo.find.mockReturnValue({
+      sort: vi.fn().mockReturnThis(),
+      lean: vi.fn().mockResolvedValue([
         {
           _id: { toString: () => 't1' },
           title: 'A',
@@ -57,10 +61,9 @@ describe('API: /api/todos', () => {
           updatedAt: now
         }
       ])
-    )
-    mocks.Todo.distinct.mockResolvedValue(['Work', '', null])
+    })
+    mockTodo.distinct.mockResolvedValue(['Work', '', null])
 
-    const { default: handler } = await import('~/server/api/todos/index.get')
     const event = createMockEvent(
       undefined,
       {},
@@ -68,7 +71,7 @@ describe('API: /api/todos', () => {
     )
     const result = await handler(event)
 
-    expect(mocks.Todo.find).toHaveBeenCalledWith(
+    expect(mockTodo.find).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'user1',
         category: 'Work',
@@ -89,7 +92,7 @@ describe('API: /api/todos', () => {
 
     await expect(handler(createMockEvent({}))).rejects.toMatchObject({ statusCode: 400 })
 
-    mocks.Todo.create.mockResolvedValue({
+    mockTodo.create.mockResolvedValue({
       _id: { toString: () => 't2' },
       title: 'Task',
       description: '',
@@ -102,7 +105,7 @@ describe('API: /api/todos', () => {
     })
 
     await handler(createMockEvent({ title: 'Task', dueDate: '2026-02-01T00:00:00.000Z' }))
-    expect(mocks.Todo.create).toHaveBeenCalledWith(
+    expect(mockTodo.create).toHaveBeenCalledWith(
       expect.objectContaining({ dueDate: new Date('2026-02-01T00:00:00.000Z') })
     )
   })
@@ -110,7 +113,7 @@ describe('API: /api/todos', () => {
   it('PUT toggles status and completedAt', async () => {
     const { default: handler } = await import('~/server/api/todos/[id].put')
 
-    mocks.Todo.findOne.mockResolvedValue(null)
+    mockTodo.findOne.mockResolvedValue(null)
     await expect(
       handler(createMockEvent({ status: 'completed' }, { id: 'missing' }))
     ).rejects.toMatchObject({ statusCode: 404 })
@@ -128,7 +131,7 @@ describe('API: /api/todos', () => {
       updatedAt: new Date(),
       save: vi.fn().mockResolvedValue(undefined)
     }
-    mocks.Todo.findOne.mockResolvedValue(todo)
+    mockTodo.findOne.mockResolvedValue(todo)
 
     const completed = await handler(createMockEvent({ status: 'completed' }, { id: 't3' }))
     expect(todo.status).toBe('completed')
@@ -151,11 +154,11 @@ describe('API: /api/todos', () => {
       statusCode: 400
     })
 
-    mocks.Todo.deleteMany.mockResolvedValue({ deletedCount: 2 })
+    mockTodo.deleteMany.mockResolvedValue({ deletedCount: 2 })
     const del = await handler(createMockEvent({ ids: ['t1', 't2'], action: 'delete' }))
     expect(del).toEqual({ success: true, count: 2 })
 
-    mocks.Todo.updateMany.mockResolvedValue({ modifiedCount: 3 })
+    mockTodo.updateMany.mockResolvedValue({ modifiedCount: 3 })
     const comp = await handler(createMockEvent({ ids: ['t1', 't2', 't3'], action: 'complete' }))
     expect(comp).toEqual({ success: true, count: 3 })
   })
@@ -163,12 +166,12 @@ describe('API: /api/todos', () => {
   it('DELETE removes todo and 404s when missing', async () => {
     const { default: handler } = await import('~/server/api/todos/[id].delete')
 
-    mocks.Todo.findOneAndDelete.mockResolvedValue(null)
+    mockTodo.findOneAndDelete.mockResolvedValue(null)
     await expect(handler(createMockEvent(undefined, { id: 'missing' }))).rejects.toMatchObject({
       statusCode: 404
     })
 
-    mocks.Todo.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 't1' } })
+    mockTodo.findOneAndDelete.mockResolvedValue({ _id: { toString: () => 't1' } })
     await expect(handler(createMockEvent(undefined, { id: 't1' }))).resolves.toEqual({
       success: true
     })

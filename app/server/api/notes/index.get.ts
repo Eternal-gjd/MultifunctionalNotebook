@@ -1,15 +1,41 @@
-import { Note } from '~/server/models'
+import { Note, Team, User } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
   const query = getQuery(event)
+  const teamMode = query.teamMode === 'true'
 
   const category = query.category as string | undefined
   const search = query.search as string | undefined
   const favorite = query.favorite === 'true'
 
-  const filter: Record<string, unknown> = { userId: user.id }
+  const filter: any = { userId: user.id }
+  let userMap: Record<string, string> = { [user.id]: user.name }
+  let categoryFilter: any = { userId: user.id }
+
+  if (teamMode) {
+    const team = await (Team as any).findOne({
+      members: { $elemMatch: { userId: user.id } }
+    }).lean()
+
+    if (team && team.modulePermissions.includes('notes')) {
+      const memberIds = team.members.map((m: any) => m.userId.toString())
+      filter.userId = { $in: memberIds }
+      categoryFilter = { userId: { $in: memberIds } }
+
+      // 批量查询用户信息
+      const users = await (User as any).find(
+        { _id: { $in: memberIds } },
+        'name'
+      ).lean()
+
+      userMap = (users as any[]).reduce((acc: any, u: any) => {
+        acc[u._id.toString()] = u.name
+        return acc
+      }, {})
+    }
+  }
 
   if (category && category !== '全部') {
     filter.category = category
@@ -26,9 +52,9 @@ export default defineEventHandler(async (event) => {
     ]
   }
 
-  const notes = await Note.find(filter).sort({ updatedAt: -1 }).lean()
+  const notes = await (Note as any).find(filter).sort({ updatedAt: -1 }).lean()
 
-  const categories = await Note.distinct('category', { userId: user.id })
+  const categories = await (Note as any).distinct('category', categoryFilter)
 
   return {
     notes: notes.map((n) => ({
@@ -39,7 +65,9 @@ export default defineEventHandler(async (event) => {
       tags: n.tags,
       isFavorite: n.isFavorite,
       createdAt: n.createdAt,
-      updatedAt: n.updatedAt
+      updatedAt: n.updatedAt,
+      ownerId: (n as any).userId.toString(),
+      ownerName: userMap[(n as any).userId.toString()] || '未知用户'
     })),
     categories: ['全部', ...categories.filter(Boolean)]
   }

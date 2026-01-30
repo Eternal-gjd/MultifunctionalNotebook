@@ -1,9 +1,13 @@
+// 密码保险箱永远不支持团队模式，忽略 teamMode 参数
+// Passwords are never shared in team mode for security reasons
 import { Password, User } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
 
 // 获取所有密码记录
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
+  // 即使传入 ?teamMode=true 也忽略，密码保险箱仅限个人使用
+  // Ignore teamMode if passed, passwords are for personal use only
   const query = getQuery(event)
 
   // 检查保险箱是否解锁

@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   devServer: {
-    port: 5732
+    port: Number(process.env.NUXT_PORT) || 3000
   },
 
   modules: ['@nuxtjs/tailwindcss', '@sidebase/nuxt-auth', '@vueuse/nuxt', '@nuxt/image'],

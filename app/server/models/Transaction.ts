@@ -14,6 +14,7 @@ export interface ITransaction extends Document {
   isTemplate: boolean
   templateName?: string
   templateFolder?: string
+  useCount?: number
   createdAt: Date
   updatedAt: Date
 }
@@ -58,7 +59,11 @@ const TransactionSchema = new Schema<ITransaction>(
       default: false
     },
     templateName: String,
-    templateFolder: String
+    templateFolder: String,
+    useCount: {
+      type: Number,
+      default: 0
+    }
   },
   {
     timestamps: true

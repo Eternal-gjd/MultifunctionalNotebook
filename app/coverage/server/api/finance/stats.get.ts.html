@@ -1,64 +1,68 @@
+
 <!doctype html>
 <html lang="en">
-  <head>
+
+<head>
     <title>Code coverage report for server/api/finance/stats.get.ts</title>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="../../../prettify.css" />
     <link rel="stylesheet" href="../../../base.css" />
     <link rel="shortcut icon" type="image/x-icon" href="../../../favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style type="text/css">
-      .coverage-summary .sorter {
-        background-image: url(../../../sort-arrow-sprite.png);
-      }
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../../sort-arrow-sprite.png);
+        }
     </style>
-  </head>
-
-  <body>
-    <div class="wrapper">
-      <div class="pad1">
-        <h1>
-          <a href="../../../index.html">All files</a> /
-          <a href="index.html">server/api/finance</a> stats.get.ts
-        </h1>
-        <div class="clearfix">
-          <div class="fl pad1y space-right2">
-            <span class="strong">88.57% </span>
-            <span class="quiet">Statements</span>
-            <span class="fraction">31/35</span>
-          </div>
-
-          <div class="fl pad1y space-right2">
-            <span class="strong">70% </span>
-            <span class="quiet">Branches</span>
-            <span class="fraction">14/20</span>
-          </div>
-
-          <div class="fl pad1y space-right2">
-            <span class="strong">100% </span>
-            <span class="quiet">Functions</span>
-            <span class="fraction">10/10</span>
-          </div>
-
-          <div class="fl pad1y space-right2">
-            <span class="strong">87.09% </span>
-            <span class="quiet">Lines</span>
-            <span class="fraction">27/31</span>
-          </div>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../../index.html">All files</a> / <a href="index.html">server/api/finance</a> stats.get.ts</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">88.88% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>32/36</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">70% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>14/20</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>10/10</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">87.5% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>28/32</span>
+            </div>
+        
+            
         </div>
         <p class="quiet">
-          Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>,
-          <em>p</em> or <em>k</em> for the previous block.
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
         </p>
         <template id="filterTemplate">
-          <div class="quiet">
-            Filter:
-            <input type="search" id="fileSearch" />
-          </div>
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
         </template>
-      </div>
-      <div class="status-line high"></div>
-      <pre><table class="coverage">
+    </div>
+    <div class='status-line high'></div>
+    <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
 <a name='L3'></a><a href='#L3'>3</a>
@@ -199,12 +203,20 @@
 <a name='L138'></a><a href='#L138'>138</a>
 <a name='L139'></a><a href='#L139'>139</a>
 <a name='L140'></a><a href='#L140'>140</a>
-<a name='L141'></a><a href='#L141'>141</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
@@ -339,13 +351,17 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Transaction } from '~/server/models'
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import mongoose from 'mongoose'
+import { Transaction } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
 &nbsp;
 // 获取财务统计数据
 export default defineEventHandler(async (event) =&gt; {
   const user = await requireAuth(event)
   const query = getQuery(event)
+&nbsp;
+  // Convert string user.id to ObjectId for aggregation pipelines
+  const userObjectId = new mongoose.Types.ObjectId(user.id)
 &nbsp;
   const { year, month, startDate, endDate } = query
 &nbsp;
@@ -360,9 +376,9 @@ export default defineEventHandler(async (event) =&gt; {
 <span class="cstat-no" title="statement not covered" >    currentYear = startPeriod.getFullYear()</span>
 <span class="cstat-no" title="statement not covered" >    currentMonth = startPeriod.getMonth() + 1</span>
   } else {
-    currentYear = year ? parseInt(year as string<span class="branch-1 cbranch-no" title="branch not covered" >) : new Date().getFullYear()</span>
-    currentMonth = month ? parseInt(month as string<span class="branch-1 cbranch-no" title="branch not covered" >) : new Date().getMonth() + 1</span>
-    
+    currentYear = year ? Number.parseInt(year as string<span class="branch-1 cbranch-no" title="branch not covered" >) : new Date().getFullYear()</span>
+    currentMonth = month ? Number.parseInt(month as string<span class="branch-1 cbranch-no" title="branch not covered" >) : new Date().getMonth() + 1</span>
+&nbsp;
     startPeriod = new Date(currentYear, currentMonth - 1, 1)
     endPeriod = new Date(currentYear, currentMonth, 0, 23, 59, 59, 999)
   }
@@ -371,7 +387,7 @@ export default defineEventHandler(async (event) =&gt; {
   const periodStats = await Transaction.aggregate([
     {
       $match: {
-        userId: user.id,
+        userId: userObjectId,
         isTemplate: false,
         date: { $gte: startPeriod, $lte: endPeriod }
       }
@@ -389,7 +405,7 @@ export default defineEventHandler(async (event) =&gt; {
   const categoryStats = await Transaction.aggregate([
     {
       $match: {
-        userId: user.id,
+        userId: userObjectId,
         isTemplate: false,
         date: { $gte: startPeriod, $lte: endPeriod }
       }
@@ -413,7 +429,7 @@ export default defineEventHandler(async (event) =&gt; {
   const monthlyTrend = await Transaction.aggregate([
     {
       $match: {
-        userId: user.id,
+        userId: userObjectId,
         isTemplate: false,
         date: { $gte: startOfYear, $lte: endOfYear }
       }
@@ -433,20 +449,20 @@ export default defineEventHandler(async (event) =&gt; {
   ])
 &nbsp;
   // Process Data
-  const periodIncome = periodStats.find(s =&gt; s._id === 'income')?.total || <span class="branch-1 cbranch-no" title="branch not covered" >0</span>
-  const periodExpense = periodStats.find(s =&gt; s._id === 'expense')?.total || <span class="branch-1 cbranch-no" title="branch not covered" >0</span>
+  const periodIncome = periodStats.find((s) =&gt; s._id === 'income')?.total || <span class="branch-1 cbranch-no" title="branch not covered" >0</span>
+  const periodExpense = periodStats.find((s) =&gt; s._id === 'expense')?.total || <span class="branch-1 cbranch-no" title="branch not covered" >0</span>
 &nbsp;
   const incomeCategories = categoryStats
-    .filter(s =&gt; s._id.type === 'income')
-    .map(s =&gt; ({
+    .filter((s) =&gt; s._id.type === 'income')
+    .map((s) =&gt; ({
       category: s._id.category,
       total: s.total,
       count: s.count
     }))
 &nbsp;
   const expenseCategories = categoryStats
-    .filter(s =&gt; s._id.type === 'expense')
-    .map(s =&gt; ({
+    .filter((s) =&gt; s._id.type === 'expense')
+    .map((s) =&gt; ({
       category: s._id.category,
       total: s.total,
       count: s.count
@@ -455,8 +471,8 @@ export default defineEventHandler(async (event) =&gt; {
   // Build trend data
   const trendData = Array.from({ length: 12 }, (_, i) =&gt; {
     const month = i + 1
-    const incomeData = monthlyTrend.find(t =&gt; t._id.month === month &amp;&amp; t._id.type === 'income')
-    const expenseData = monthlyTrend.find(t =&gt; t._id.month === month &amp;&amp; t._id.type === 'expense')
+    const incomeData = monthlyTrend.find((t) =&gt; t._id.month === month &amp;&amp; t._id.type === 'income')
+    const expenseData = monthlyTrend.find((t) =&gt; t._id.month === month &amp;&amp; t._id.type === 'expense')
     return {
       month,
       income: incomeData?.total || 0,
@@ -481,22 +497,21 @@ export default defineEventHandler(async (event) =&gt; {
 })
 &nbsp;</pre></td></tr></table></pre>
 
-      <div class="push"></div>
-      <!-- for sticky footer -->
-    </div>
-    <!-- /wrapper -->
-    <div class="footer quiet pad2 space-top1 center small">
-      Code coverage generated by
-      <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-      at 2026-01-24T19:55:44.639Z
-    </div>
-    <script src="../../../prettify.js"></script>
-    <script>
-      window.onload = function () {
-        prettyPrint()
-      }
-    </script>
-    <script src="../../../sorter.js"></script>
-    <script src="../../../block-navigation.js"></script>
-  </body>
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-01-30T19:46:24.814Z
+            </div>
+        <script src="../../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../../sorter.js"></script>
+        <script src="../../../block-navigation.js"></script>
+    </body>
 </html>
+    

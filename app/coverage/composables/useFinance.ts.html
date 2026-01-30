@@ -1,63 +1,68 @@
+
 <!doctype html>
 <html lang="en">
-  <head>
+
+<head>
     <title>Code coverage report for composables/useFinance.ts</title>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="../prettify.css" />
     <link rel="stylesheet" href="../base.css" />
     <link rel="shortcut icon" type="image/x-icon" href="../favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style type="text/css">
-      .coverage-summary .sorter {
-        background-image: url(../sort-arrow-sprite.png);
-      }
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../sort-arrow-sprite.png);
+        }
     </style>
-  </head>
-
-  <body>
-    <div class="wrapper">
-      <div class="pad1">
-        <h1>
-          <a href="../index.html">All files</a> / <a href="index.html">composables</a> useFinance.ts
-        </h1>
-        <div class="clearfix">
-          <div class="fl pad1y space-right2">
-            <span class="strong">78.78% </span>
-            <span class="quiet">Statements</span>
-            <span class="fraction">78/99</span>
-          </div>
-
-          <div class="fl pad1y space-right2">
-            <span class="strong">25% </span>
-            <span class="quiet">Branches</span>
-            <span class="fraction">9/36</span>
-          </div>
-
-          <div class="fl pad1y space-right2">
-            <span class="strong">100% </span>
-            <span class="quiet">Functions</span>
-            <span class="fraction">19/19</span>
-          </div>
-
-          <div class="fl pad1y space-right2">
-            <span class="strong">79.31% </span>
-            <span class="quiet">Lines</span>
-            <span class="fraction">69/87</span>
-          </div>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../index.html">All files</a> / <a href="index.html">composables</a> useFinance.ts</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">78.07% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>89/114</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">32.6% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>15/46</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>20/20</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">81.25% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>78/96</span>
+            </div>
+        
+            
         </div>
         <p class="quiet">
-          Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>,
-          <em>p</em> or <em>k</em> for the previous block.
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
         </p>
         <template id="filterTemplate">
-          <div class="quiet">
-            Filter:
-            <input type="search" id="fileSearch" />
-          </div>
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
         </template>
-      </div>
-      <div class="status-line medium"></div>
-      <pre><table class="coverage">
+    </div>
+    <div class='status-line medium'></div>
+    <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
 <a name='L3'></a><a href='#L3'>3</a>
@@ -306,7 +311,48 @@
 <a name='L246'></a><a href='#L246'>246</a>
 <a name='L247'></a><a href='#L247'>247</a>
 <a name='L248'></a><a href='#L248'>248</a>
-<a name='L249'></a><a href='#L249'>249</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -366,6 +412,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">4x</span>
@@ -383,8 +432,11 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -449,74 +501,6 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -527,11 +511,80 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">4x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -563,9 +616,14 @@ export interface Transaction {
   category: string
   account: string
   description?: string
+  tags: string[]
   date: string
+  isTemplate: boolean
+  templateName?: string
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 &nbsp;
 export interface Account {
@@ -573,17 +631,26 @@ export interface Account {
   name: string
   type: string
   balance: number
+  currency: string
+  color: string
+  icon?: string
+  isActive: boolean
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 &nbsp;
 export interface FinanceCategory {
   id: string
   name: string
   type: 'income' | 'expense'
+  color: string
   icon?: string
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 &nbsp;
 export interface FinanceStats {
@@ -610,29 +677,38 @@ export interface TransactionsParams {
   category?: string
   account?: string
   limit?: number
+  teamMode?: boolean
 }
 &nbsp;
 export function useFinance() {
+  // Helper to avoid TS2321 excessive stack depth on typed routes
+  // Force cast to break literal type inference that causes recursion
+  const apiFetch = &lt;T&gt;(url: string, opts?: any) =&gt;
+    opts !== undefined ? $fetch&lt;T&gt;(url as any, opts) : $fetch&lt;T&gt;(url as any)
+&nbsp;
   const transactions = ref&lt;Transaction[]&gt;([])
   const accounts = ref&lt;Account[]&gt;([])
   const categories = ref&lt;FinanceCategory[]&gt;([])
   const stats = ref&lt;FinanceStats | null&gt;(null)
   const loading = ref(false)
   const error = ref&lt;string | null&gt;(null)
-  
+&nbsp;
   const fetchTransactions = async (params?: TransactionsParams) =&gt; {
     loading.value = true
     error.value = null
     try {
       const query = new URLSearchParams()
+      <span class="missing-if-branch" title="if path not taken" >I</span>if (params?.teamMode) <span class="cstat-no" title="statement not covered" >query.set('teamMode', 'true')</span>
       <span class="missing-if-branch" title="else path not taken" >E</span>if (params?.startDate) query.set('startDate', params.startDate)
       <span class="missing-if-branch" title="if path not taken" >I</span>if (params?.endDate) <span class="cstat-no" title="statement not covered" >query.set('endDate', params.endDate)</span>
       <span class="missing-if-branch" title="else path not taken" >E</span>if (params?.type) query.set('type', params.type)
       <span class="missing-if-branch" title="if path not taken" >I</span>if (params?.category) <span class="cstat-no" title="statement not covered" >query.set('category', params.category)</span>
       <span class="missing-if-branch" title="if path not taken" >I</span>if (params?.account) <span class="cstat-no" title="statement not covered" >query.set('account', params.account)</span>
       <span class="missing-if-branch" title="else path not taken" >E</span>if (params?.limit) query.set('limit', params.limit.toString())
-      
-      const data = await $fetch(`/api/finance/transactions?${query}`) as { transactions: Transaction[] }
+&nbsp;
+      const data = await apiFetch&lt;{
+        transactions: Transaction[]
+      }&gt;(`/api/finance/transactions?${query}`)
       transactions.value = data.transactions
       return data
     } catch (e: any) {
@@ -642,7 +718,7 @@ export function useFinance() {
       loading.value = false
     }
   }
-  
+&nbsp;
   const createTransaction = async (data: {
     type: 'income' | 'expense'
     amount: number
@@ -652,7 +728,7 @@ export function useFinance() {
     date: string
   }) =&gt; {
     try {
-      await $fetch('/api/finance/transactions', {
+      await apiFetch('/api/finance/transactions', {
         method: 'POST',
         body: data
       })
@@ -661,16 +737,16 @@ export function useFinance() {
 <span class="cstat-no" title="statement not covered" >      throw e</span>
     }
   }
-  
+&nbsp;
   const updateTransaction = async (id: string, data: Partial&lt;Transaction&gt;) =&gt; {
     try {
-      await $fetch(`/api/finance/transactions/${id}`, {
+      await apiFetch(`/api/finance/transactions/${id}`, {
         method: 'PUT',
         body: data
       })
-      
+&nbsp;
       // Update local transaction
-      const index = transactions.value.findIndex(t =&gt; t.id === id)
+      const index = transactions.value.findIndex((t) =&gt; t.id === id)
       <span class="missing-if-branch" title="else path not taken" >E</span>if (index !== -1) {
         transactions.value[index] = { ...transactions.value[index], ...data } as Transaction
       }
@@ -679,22 +755,24 @@ export function useFinance() {
 <span class="cstat-no" title="statement not covered" >      throw e</span>
     }
   }
-  
+&nbsp;
   const deleteTransaction = async (id: string) =&gt; {
     try {
-      await $fetch(`/api/finance/transactions/${id}`, { method: 'DELETE' })
-      
+      await apiFetch(`/api/finance/transactions/${id}`, { method: 'DELETE' })
+&nbsp;
       // Remove from local state
-      transactions.value = transactions.value.filter(t =&gt; t.id !== id)
+      transactions.value = transactions.value.filter((t) =&gt; t.id !== id)
     } catch (e: any) {
 <span class="cstat-no" title="statement not covered" >      error.value = e.message || '删除交易失败'</span>
 <span class="cstat-no" title="statement not covered" >      throw e</span>
     }
   }
-  
-  const fetchAccounts = async () =&gt; {
+&nbsp;
+  const fetchAccounts = async (params?: { teamMode?: boolean }) =&gt; {
     try {
-      const data = await $fetch('/api/finance/accounts') as { accounts: Account[] }
+      const query = new URLSearchParams()
+      <span class="missing-if-branch" title="if path not taken" >I</span>if (params?.teamMode) <span class="cstat-no" title="statement not covered" >query.set('teamMode', 'true')</span>
+      const data = await apiFetch&lt;{ accounts: Account[] }&gt;(`/api/finance/accounts?${query}`)
       accounts.value = data.accounts
       return data
     } catch (e: any) {
@@ -702,14 +780,10 @@ export function useFinance() {
 <span class="cstat-no" title="statement not covered" >      throw e</span>
     }
   }
-  
-  const createAccount = async (data: {
-    name: string
-    type: string
-    balance: number
-  }) =&gt; {
+&nbsp;
+  const createAccount = async (data: { name: string; type: string; balance: number }) =&gt; {
     try {
-      await $fetch('/api/finance/accounts', {
+      await apiFetch('/api/finance/accounts', {
         method: 'POST',
         body: data
       })
@@ -718,16 +792,16 @@ export function useFinance() {
       throw e
     }
   }
-  
+&nbsp;
   const updateAccount = async (id: string, data: Partial&lt;Account&gt;) =&gt; {
     try {
-      await $fetch(`/api/finance/accounts/${id}`, {
+      await apiFetch(`/api/finance/accounts/${id}`, {
         method: 'PUT',
         body: data
       })
-      
+&nbsp;
       // Update local account
-      const index = accounts.value.findIndex(a =&gt; a.id === id)
+      const index = accounts.value.findIndex((a) =&gt; a.id === id)
       <span class="missing-if-branch" title="else path not taken" >E</span>if (index !== -1) {
         accounts.value[index] = { ...accounts.value[index], ...data } as Account
       }
@@ -736,22 +810,26 @@ export function useFinance() {
 <span class="cstat-no" title="statement not covered" >      throw e</span>
     }
   }
-  
+&nbsp;
   const deleteAccount = async (id: string) =&gt; {
     try {
-      await $fetch(`/api/finance/accounts/${id}`, { method: 'DELETE' })
-      
+      await apiFetch(`/api/finance/accounts/${id}`, { method: 'DELETE' })
+&nbsp;
       // Remove from local state
-      accounts.value = accounts.value.filter(a =&gt; a.id !== id)
+      accounts.value = accounts.value.filter((a) =&gt; a.id !== id)
     } catch (e: any) {
 <span class="cstat-no" title="statement not covered" >      error.value = e.message || '删除账户失败'</span>
 <span class="cstat-no" title="statement not covered" >      throw e</span>
     }
   }
-  
-  const fetchCategories = async () =&gt; {
+&nbsp;
+  const fetchCategories = async (params?: { teamMode?: boolean }) =&gt; {
     try {
-      const data = await $fetch('/api/finance/categories') as { categories: FinanceCategory[] }
+      const query = new URLSearchParams()
+      <span class="missing-if-branch" title="if path not taken" >I</span>if (params?.teamMode) <span class="cstat-no" title="statement not covered" >query.set('teamMode', 'true')</span>
+      const data = await apiFetch&lt;{ categories: FinanceCategory[] }&gt;(
+        `/api/finance/categories?${query}`
+      )
       categories.value = data.categories
       return data
     } catch (e: any) {
@@ -759,12 +837,15 @@ export function useFinance() {
 <span class="cstat-no" title="statement not covered" >      throw e</span>
     }
   }
-  
-  const fetchStats = async (params: { year: number; month: number }) =&gt; {
+&nbsp;
+  const fetchStats = async (params: { year: number; month: number; teamMode?: boolean }) =&gt; {
     try {
-      const data = await $fetch('/api/finance/stats', {
-        query: { year: params.year, month: params.month }
-      }) as FinanceStats
+      const query = new URLSearchParams()
+      query.set('year', params.year.toString())
+      query.set('month', params.month.toString())
+      <span class="missing-if-branch" title="if path not taken" >I</span>if (params.teamMode) <span class="cstat-no" title="statement not covered" >query.set('teamMode', 'true')</span>
+&nbsp;
+      const data = await apiFetch&lt;FinanceStats&gt;(`/api/finance/stats?${query}`)
       stats.value = data
       return data
     } catch (e: any) {
@@ -772,15 +853,11 @@ export function useFinance() {
 <span class="cstat-no" title="statement not covered" >      throw e</span>
     }
   }
-  
-  const incomeCategories = computed(() =&gt; 
-    categories.value.filter(c =&gt; c.type === 'income')
-  )
-  
-  const expenseCategories = computed(() =&gt; 
-    categories.value.filter(c =&gt; c.type === 'expense')
-  )
-  
+&nbsp;
+  const incomeCategories = computed(() =&gt; categories.value.filter((c) =&gt; c.type === 'income'))
+&nbsp;
+  const expenseCategories = computed(() =&gt; categories.value.filter((c) =&gt; c.type === 'expense'))
+&nbsp;
   return {
     transactions,
     accounts,
@@ -804,22 +881,21 @@ export function useFinance() {
 }
 &nbsp;</pre></td></tr></table></pre>
 
-      <div class="push"></div>
-      <!-- for sticky footer -->
-    </div>
-    <!-- /wrapper -->
-    <div class="footer quiet pad2 space-top1 center small">
-      Code coverage generated by
-      <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-      at 2026-01-24T19:55:44.639Z
-    </div>
-    <script src="../prettify.js"></script>
-    <script>
-      window.onload = function () {
-        prettyPrint()
-      }
-    </script>
-    <script src="../sorter.js"></script>
-    <script src="../block-navigation.js"></script>
-  </body>
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-01-30T19:46:24.814Z
+            </div>
+        <script src="../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../sorter.js"></script>
+        <script src="../block-navigation.js"></script>
+    </body>
 </html>
+    

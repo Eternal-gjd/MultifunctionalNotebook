@@ -9,12 +9,15 @@ export interface Snippet {
   lastCopiedAt?: string
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 
 export interface SnippetsParams {
   category?: string
   sortBy?: 'createdAt' | 'copyCount'
   search?: string
+  teamMode?: boolean
 }
 
 export function useSnippets() {
@@ -32,6 +35,7 @@ export function useSnippets() {
     error.value = null
     try {
       const query = new URLSearchParams()
+      if (params?.teamMode) query.set('teamMode', 'true')
       if (params?.category && params.category !== '全部') query.set('category', params.category)
       if (params?.sortBy) query.set('sortBy', params.sortBy)
       if (params?.search) query.set('search', params.search)

@@ -11,6 +11,8 @@ export interface Todo {
   completedAt?: string
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 
 export interface TodosParams {
@@ -18,6 +20,7 @@ export interface TodosParams {
   status?: 'pending' | 'completed'
   priority?: 'low' | 'medium' | 'high'
   search?: string
+  teamMode?: boolean
 }
 
 export interface TodoStats {
@@ -43,6 +46,7 @@ export function useTodos() {
     error.value = null
     try {
       const query = new URLSearchParams()
+      if (params?.teamMode) query.set('teamMode', 'true')
       if (params?.category && params.category !== '全部') query.set('category', params.category)
       if (params?.status) query.set('status', params.status)
       if (params?.priority) query.set('priority', params.priority)

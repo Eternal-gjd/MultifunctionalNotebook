@@ -188,6 +188,35 @@
             </svg>
           </button>
 
+          <!-- Team Switcher -->
+          <div
+            v-if="team"
+            class="flex items-center bg-muted/50 rounded-lg p-1 border border-border"
+          >
+            <button
+              class="px-2.5 py-1 text-xs font-medium rounded-md transition-all duration-200"
+              :class="
+                !teamMode
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              "
+              @click="teamMode = false"
+            >
+              个人
+            </button>
+            <button
+              class="px-2.5 py-1 text-xs font-medium rounded-md transition-all duration-200"
+              :class="
+                teamMode
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              "
+              @click="teamMode = true"
+            >
+              团队
+            </button>
+          </div>
+
           <div class="h-6 w-px bg-border"></div>
 
           <button
@@ -241,6 +270,39 @@ const userInitials = computed(() => {
 const handleLogout = async () => {
   await signOut({ callbackUrl: '/auth/login' })
 }
+
+const { team, fetchMyTeam } = useTeam()
+const teamMode = ref(false)
+
+// Provide teamMode to child components
+provide('teamMode', teamMode)
+
+onMounted(async () => {
+  try {
+    await fetchMyTeam()
+    if (team.value) {
+      const stored = localStorage.getItem('teamMode')
+      if (stored === 'true') {
+        teamMode.value = true
+      }
+    }
+  } catch (e) {
+    console.error('Failed to fetch team info', e)
+  }
+})
+
+watch(teamMode, (newVal) => {
+  if (team.value) {
+    localStorage.setItem('teamMode', String(newVal))
+  }
+})
+
+watch(team, (newTeam) => {
+  if (!newTeam && teamMode.value) {
+    teamMode.value = false
+    localStorage.removeItem('teamMode')
+  }
+})
 
 const navItems = [
   { name: '仪表板', path: '/dashboard', icon: 'dashboard' },

@@ -9,12 +9,15 @@ export interface Note {
   isFavorite: boolean
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 
 export interface NotesParams {
   search?: string
   category?: string
   favorite?: boolean
+  teamMode?: boolean
 }
 
 export function useNotes() {
@@ -32,6 +35,7 @@ export function useNotes() {
     error.value = null
     try {
       const query = new URLSearchParams()
+      if (params?.teamMode) query.set('teamMode', 'true')
       if (params?.search) query.set('search', params.search)
       if (params?.category && params.category !== '全部') query.set('category', params.category)
       if (params?.favorite) query.set('favorite', 'true')

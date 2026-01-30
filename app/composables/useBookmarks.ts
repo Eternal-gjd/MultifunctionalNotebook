@@ -13,11 +13,14 @@ export interface Bookmark {
   lastVisitedAt?: string
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 
 export interface BookmarksParams {
   category?: string
   search?: string
+  teamMode?: boolean
 }
 
 export interface BookmarkMeta {
@@ -43,6 +46,7 @@ export function useBookmarks() {
     error.value = null
     try {
       const query = new URLSearchParams()
+      if (params?.teamMode) query.set('teamMode', 'true')
       if (params?.category && params.category !== '全部') query.set('category', params.category)
       if (params?.search) query.set('search', params.search)
 

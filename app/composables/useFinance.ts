@@ -13,6 +13,8 @@ export interface Transaction {
   templateName?: string
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 
 export interface Account {
@@ -26,6 +28,8 @@ export interface Account {
   isActive: boolean
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 
 export interface FinanceCategory {
@@ -36,6 +40,8 @@ export interface FinanceCategory {
   icon?: string
   createdAt: string
   updatedAt: string
+  ownerName?: string
+  ownerId?: string
 }
 
 export interface FinanceStats {
@@ -62,6 +68,7 @@ export interface TransactionsParams {
   category?: string
   account?: string
   limit?: number
+  teamMode?: boolean
 }
 
 export function useFinance() {
@@ -82,6 +89,7 @@ export function useFinance() {
     error.value = null
     try {
       const query = new URLSearchParams()
+      if (params?.teamMode) query.set('teamMode', 'true')
       if (params?.startDate) query.set('startDate', params.startDate)
       if (params?.endDate) query.set('endDate', params.endDate)
       if (params?.type) query.set('type', params.type)
@@ -151,9 +159,11 @@ export function useFinance() {
     }
   }
 
-  const fetchAccounts = async () => {
+  const fetchAccounts = async (params?: { teamMode?: boolean }) => {
     try {
-      const data = await apiFetch<{ accounts: Account[] }>('/api/finance/accounts')
+      const query = new URLSearchParams()
+      if (params?.teamMode) query.set('teamMode', 'true')
+      const data = await apiFetch<{ accounts: Account[] }>(`/api/finance/accounts?${query}`)
       accounts.value = data.accounts
       return data
     } catch (e: any) {
@@ -204,9 +214,13 @@ export function useFinance() {
     }
   }
 
-  const fetchCategories = async () => {
+  const fetchCategories = async (params?: { teamMode?: boolean }) => {
     try {
-      const data = await apiFetch<{ categories: FinanceCategory[] }>('/api/finance/categories')
+      const query = new URLSearchParams()
+      if (params?.teamMode) query.set('teamMode', 'true')
+      const data = await apiFetch<{ categories: FinanceCategory[] }>(
+        `/api/finance/categories?${query}`
+      )
       categories.value = data.categories
       return data
     } catch (e: any) {
@@ -215,11 +229,14 @@ export function useFinance() {
     }
   }
 
-  const fetchStats = async (params: { year: number; month: number }) => {
+  const fetchStats = async (params: { year: number; month: number; teamMode?: boolean }) => {
     try {
-      const data = await apiFetch<FinanceStats>('/api/finance/stats', {
-        query: { year: params.year, month: params.month }
-      })
+      const query = new URLSearchParams()
+      query.set('year', params.year.toString())
+      query.set('month', params.month.toString())
+      if (params.teamMode) query.set('teamMode', 'true')
+
+      const data = await apiFetch<FinanceStats>(`/api/finance/stats?${query}`)
       stats.value = data
       return data
     } catch (e: any) {

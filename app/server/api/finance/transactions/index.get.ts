@@ -15,6 +15,7 @@ export default defineEventHandler(async (event) => {
     startDate,
     endDate,
     isTemplate,
+    sortBy,
     page = '1',
     limit = '50'
   } = query
@@ -53,8 +54,14 @@ export default defineEventHandler(async (event) => {
   const limitNum = Number.parseInt(limit as string) || 50
   const skip = (pageNum - 1) * limitNum
 
+  // 确定排序方式
+  let sortCriteria: Record<string, 1 | -1> = { date: -1, createdAt: -1 }
+  if (isTemplate === 'true' && sortBy === 'useCount') {
+    sortCriteria = { useCount: -1 }
+  }
+
   const [transactions, total] = await Promise.all([
-    Transaction.find(filter).sort({ date: -1, createdAt: -1 }).skip(skip).limit(limitNum).lean(),
+    Transaction.find(filter).sort(sortCriteria).skip(skip).limit(limitNum).lean(),
     Transaction.countDocuments(filter)
   ])
 

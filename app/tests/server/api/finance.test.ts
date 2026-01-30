@@ -30,7 +30,12 @@ const mocks = vi.hoisted(() => {
     },
     requireAuth: vi
       .fn()
-      .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
+      .mockResolvedValue({
+        id: '000000000000000000000001',
+        email: 'test@test.com',
+        role: 'user',
+        name: 'Test'
+      })
   }
 })
 
@@ -192,7 +197,7 @@ describe('API: /api/finance', () => {
     })
     await update(createMockEvent({ name: 'Food2', type: 'expense' }, { id: 'c1' }))
     expect(mocks.Transaction.updateMany).toHaveBeenCalledWith(
-      { userId: 'user1', category: 'Food' },
+      { userId: '000000000000000000000001', category: 'Food' },
       { category: 'Food2' }
     )
 
@@ -251,7 +256,7 @@ describe('API: /api/finance', () => {
 
     expect(mocks.Transaction.find).toHaveBeenCalledWith(
       expect.objectContaining({
-        userId: 'user1',
+        userId: '000000000000000000000001',
         type: 'expense',
         isTemplate: false,
         date: expect.objectContaining({
@@ -262,6 +267,41 @@ describe('API: /api/finance', () => {
     )
     expect(result.pagination).toMatchObject({ total: 1, totalPages: 1 })
     expect(result.stats).toMatchObject({ expense: 10, income: 0, balance: -10 })
+  })
+
+  it('templates can be sorted by useCount', async () => {
+    mocks.Transaction.find.mockReturnValue(
+      chainFind([
+        {
+          _id: { toString: () => 't1' },
+          type: 'expense',
+          amount: 10,
+          category: 'Food',
+          useCount: 10,
+          isTemplate: true,
+          templateName: 'T1'
+        },
+        {
+          _id: { toString: () => 't2' },
+          type: 'expense',
+          amount: 20,
+          category: 'Rent',
+          useCount: 5,
+          isTemplate: true,
+          templateName: 'T2'
+        }
+      ])
+    )
+    mocks.Transaction.countDocuments.mockResolvedValue(2)
+
+    const { default: handler } = await import('~/server/api/finance/transactions/index.get')
+    const result = await handler(
+      createMockEvent(undefined, {}, { isTemplate: 'true', sortBy: 'useCount', limit: '8' })
+    )
+
+    expect(mocks.Transaction.find().sort).toHaveBeenCalledWith({ useCount: -1 })
+    expect(result.transactions).toHaveLength(2)
+    expect(result.pagination.limit).toBe(8)
   })
 
   it('transaction CRUD basics', async () => {

@@ -34,7 +34,21 @@
           class="text-xs font-medium flex items-center gap-1 text-primary hover:text-primary/80 transition-colors"
           @click="createFolder"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+            />
+          </svg>
           新建文件夹
         </button>
         <span class="text-xs text-muted-foreground">{{ templates.length }} 个模板</span>
@@ -43,10 +57,26 @@
       <!-- Content -->
       <div class="flex-1 overflow-y-auto p-6 space-y-4">
         <div v-if="loading" class="text-center py-4 text-muted-foreground">加载中...</div>
-        
-        <div v-else-if="templates.length === 0 && availableFolders.length === 0" class="text-center py-10 text-muted-foreground">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-muted/50 flex items-center justify-center">
-            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground/60">
+
+        <div
+          v-else-if="templates.length === 0 && availableFolders.length === 0"
+          class="text-center py-10 text-muted-foreground"
+        >
+          <div
+            class="w-16 h-16 mx-auto mb-4 rounded-full bg-muted/50 flex items-center justify-center"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="28"
+              height="28"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-muted-foreground/60"
+            >
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
               <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -64,29 +94,33 @@
           <!-- Folders -->
           <div v-for="folder in sortedFolders" :key="folder.name" class="space-y-1">
             <!-- Folder Header -->
-            <div 
+            <div
               class="flex items-center justify-between group py-2 px-2 hover:bg-muted/50 rounded-lg cursor-pointer select-none"
               @click="toggleFolder(folder.name)"
             >
               <div class="flex items-center gap-2 flex-1 min-w-0">
-                <svg 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  width="16" 
-                  height="16" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  stroke-width="2" 
-                  stroke-linecap="round" 
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
                   stroke-linejoin="round"
                   class="text-muted-foreground transition-transform duration-200"
                   :class="collapsedFolders.has(folder.name) ? '-rotate-90' : 'rotate-0'"
                 >
-                  <path d="m6 9 6 6 6-6"/>
+                  <path d="m6 9 6 6 6-6" />
                 </svg>
-                
+
                 <!-- Folder Name Edit Mode -->
-                <div v-if="editingFolder === folder.name" class="flex items-center gap-2 flex-1" @click.stop>
+                <div
+                  v-if="editingFolder === folder.name"
+                  class="flex items-center gap-2 flex-1"
+                  @click.stop
+                >
                   <input
                     ref="folderInputRef"
                     v-model="editFolderName"
@@ -98,21 +132,53 @@
                 </div>
                 <!-- Folder Name Display Mode -->
                 <div v-else class="flex items-center gap-2 font-medium text-sm">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-sky-500 fill-sky-500/10"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="text-sky-500 fill-sky-500/10"
+                  >
+                    <path
+                      d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"
+                    />
+                  </svg>
                   <span>{{ folder.name === 'uncategorized' ? '未分类' : folder.name }}</span>
-                  <span class="text-xs text-muted-foreground font-normal">({{ folder.templates.length }})</span>
+                  <span class="text-xs text-muted-foreground font-normal"
+                    >({{ folder.templates.length }})</span
+                  >
                 </div>
               </div>
 
               <!-- Folder Actions -->
-              <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
+              <div
+                class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                @click.stop
+              >
                 <button
                   v-if="folder.name !== 'uncategorized'"
                   class="p-1.5 text-muted-foreground hover:text-primary transition-colors"
                   title="重命名"
                   @click="startFolderEdit(folder.name)"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                  </svg>
                 </button>
                 <button
                   v-if="folder.name !== 'uncategorized' && folder.templates.length === 0"
@@ -120,23 +186,40 @@
                   title="删除空文件夹"
                   @click="deleteFolder(folder.name)"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                  </svg>
                 </button>
               </div>
             </div>
 
             <!-- Templates List -->
-            <div 
+            <div
               v-show="!collapsedFolders.has(folder.name)"
               class="pl-4 space-y-2 border-l-2 border-muted ml-3"
             >
-              <div v-if="folder.templates.length === 0" class="text-xs text-muted-foreground py-1 px-2 italic">
+              <div
+                v-if="folder.templates.length === 0"
+                class="text-xs text-muted-foreground py-1 px-2 italic"
+              >
                 (空文件夹)
               </div>
 
-              <div 
-                v-for="t in folder.templates" 
-                :key="t.id" 
+              <div
+                v-for="t in folder.templates"
+                :key="t.id"
                 class="group rounded-lg border bg-card hover:bg-muted/50 transition-all duration-200"
                 :class="editingId === t.id ? 'ring-2 ring-primary/20 border-primary' : ''"
               >
@@ -162,8 +245,18 @@
                     </select>
                   </div>
                   <div class="flex justify-end gap-2 pt-1">
-                    <button class="px-2 py-1 text-xs border rounded hover:bg-muted" @click="cancelEdit">取消</button>
-                    <button class="px-2 py-1 text-xs bg-primary text-primary-foreground rounded hover:bg-primary/90" @click="saveTemplate(t.id)">保存</button>
+                    <button
+                      class="px-2 py-1 text-xs border rounded hover:bg-muted"
+                      @click="cancelEdit"
+                    >
+                      取消
+                    </button>
+                    <button
+                      class="px-2 py-1 text-xs bg-primary text-primary-foreground rounded hover:bg-primary/90"
+                      @click="saveTemplate(t.id)"
+                    >
+                      保存
+                    </button>
                   </div>
                 </div>
 
@@ -174,32 +267,65 @@
                       {{ t.templateName || t.category }}
                     </div>
                     <div class="text-xs text-muted-foreground flex flex-wrap gap-2 mt-1">
-                      <span :class="t.type === 'income' ? 'text-emerald-600' : 'text-red-600'" class="font-medium bg-muted/50 px-1.5 rounded">
+                      <span
+                        :class="t.type === 'income' ? 'text-emerald-600' : 'text-red-600'"
+                        class="font-medium bg-muted/50 px-1.5 rounded"
+                      >
                         {{ t.type === 'income' ? '收入' : '支出' }}
                       </span>
                       <span class="font-mono">¥{{ t.amount }}</span>
                       <span class="bg-muted/50 px-1.5 rounded">{{ t.category }}</span>
-                      <span v-if="t.description" class="truncate max-w-[100px] opacity-75 border-l pl-2">{{ t.description }}</span>
+                      <span
+                        v-if="t.description"
+                        class="truncate max-w-[100px] opacity-75 border-l pl-2"
+                        >{{ t.description }}</span
+                      >
                     </div>
                   </div>
                   <div class="flex gap-1 shrink-0">
-                     <button 
+                    <button
                       class="p-1.5 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
                       title="编辑"
-                      @click="startEdit(t)"
+                      @click="openEditModal(t)"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                      </svg>
                     </button>
-                    <button 
+                    <button
                       class="p-1.5 text-muted-foreground hover:text-red-500 transition-colors opacity-0 group-hover:opacity-100"
                       title="删除"
                       @click="deleteTemplate(t.id)"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                      </svg>
                     </button>
                     <div class="w-px h-4 bg-border mx-1 self-center"></div>
-                    <button 
-                      class="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-md hover:bg-primary/90 shadow-sm transition-all active:scale-95" 
+                    <button
+                      class="text-xs bg-primary text-primary-foreground px-3 py-1.5 rounded-md hover:bg-primary/90 shadow-sm transition-all active:scale-95"
                       @click="$emit('use', t)"
                     >
                       使用
@@ -210,6 +336,291 @@
             </div>
           </div>
         </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Template Edit Modal -->
+  <div
+    v-if="showEditModal"
+    class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+    @click.self="closeEditModal"
+  >
+    <div
+      class="bg-background rounded-xl shadow-xl w-full max-w-md overflow-hidden border animate-in zoom-in-95 duration-200 flex flex-col max-h-[85vh]"
+      @click.stop
+    >
+      <!-- Header -->
+      <div class="px-6 py-4 border-b flex justify-between items-center bg-muted/30 shrink-0">
+        <h3 class="font-semibold text-lg">编辑模板</h3>
+        <button class="text-muted-foreground hover:text-foreground" @click="closeEditModal">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <!-- Form content -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-4">
+        <!-- Type Switcher -->
+        <div class="grid grid-cols-2 gap-2 bg-muted p-1 rounded-lg">
+          <button
+            type="button"
+            :class="`py-2 text-sm font-medium rounded-md transition-all ${fullEditForm.type === 'expense' ? 'bg-background shadow text-red-600' : 'text-muted-foreground hover:text-foreground'}`"
+            @click="fullEditForm.type = 'expense'; fullEditForm.category = ''"
+          >
+            支出
+          </button>
+          <button
+            type="button"
+            :class="`py-2 text-sm font-medium rounded-md transition-all ${fullEditForm.type === 'income' ? 'bg-background shadow text-emerald-600' : 'text-muted-foreground hover:text-foreground'}`"
+            @click="fullEditForm.type = 'income'; fullEditForm.category = ''"
+          >
+            收入
+          </button>
+        </div>
+
+        <!-- Amount -->
+        <div>
+          <label class="block text-sm font-medium mb-1">金额</label>
+          <div class="relative">
+            <span class="absolute left-3 top-2.5 text-muted-foreground">¥</span>
+            <input
+              v-model="fullEditForm.amount"
+              type="number"
+              step="0.01"
+              class="w-full pl-7 pr-3 py-2 rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+              placeholder="0.00"
+            />
+          </div>
+        </div>
+
+        <!-- Category & Account -->
+        <div class="grid grid-cols-2 gap-4">
+          <!-- Category -->
+          <div class="relative">
+            <label class="block text-sm font-medium mb-1">分类</label>
+            <button
+              type="button"
+              class="w-full px-3 py-2 rounded-md border bg-background text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/50"
+              @click="showCategoryDropdown = !showCategoryDropdown"
+            >
+              <div v-if="fullEditForm.category" class="flex items-center gap-2">
+                <div
+                  class="w-3 h-3 rounded-full"
+                  :style="{ backgroundColor: getEditCategoryColor(fullEditForm.category) }"
+                ></div>
+                <span class="truncate">{{ fullEditForm.category }}</span>
+              </div>
+              <span v-else class="text-muted-foreground">选择分类</span>
+              <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                ></path>
+              </svg>
+            </button>
+            <div
+              v-if="showCategoryDropdown"
+              class="absolute z-20 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto p-1 animate-in zoom-in-95 duration-100"
+            >
+              <button
+                v-for="c in editAvailableCategories"
+                :key="c.id"
+                type="button"
+                class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-sm hover:bg-muted text-left"
+                @click="fullEditForm.category = c.name; showCategoryDropdown = false"
+              >
+                <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: c.color }"></div>
+                <span>{{ c.name }}</span>
+              </button>
+              <div
+                v-if="editAvailableCategories.length === 0"
+                class="px-3 py-2 text-sm text-muted-foreground text-center"
+              >
+                暂无{{ fullEditForm.type === 'expense' ? '支出' : '收入' }}分类
+              </div>
+            </div>
+            <div
+              v-if="showCategoryDropdown"
+              class="fixed inset-0 z-10"
+              @click="showCategoryDropdown = false"
+            ></div>
+          </div>
+
+          <!-- Account -->
+          <div class="relative">
+            <label class="block text-sm font-medium mb-1">账户</label>
+            <button
+              type="button"
+              class="w-full px-3 py-2 rounded-md border bg-background text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/50"
+              @click="showAccountDropdown = !showAccountDropdown"
+            >
+              <span v-if="fullEditForm.account" class="truncate">{{ fullEditForm.account }}</span>
+              <span v-else class="text-muted-foreground">选择账户</span>
+              <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                ></path>
+              </svg>
+            </button>
+            <div
+              v-if="showAccountDropdown"
+              class="absolute z-20 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto p-1 animate-in zoom-in-95 duration-100"
+            >
+              <button
+                v-for="acc in editAccounts"
+                :key="acc.id"
+                type="button"
+                class="w-full flex items-center justify-between px-3 py-2 text-sm rounded-sm hover:bg-muted text-left"
+                @click="fullEditForm.account = acc.name; showAccountDropdown = false"
+              >
+                <span>{{ acc.name }}</span>
+                <span class="text-xs text-muted-foreground"
+                  >¥{{ acc.balance?.toFixed(2) || '0.00' }}</span
+                >
+              </button>
+              <div
+                v-if="editAccounts.length === 0"
+                class="px-3 py-2 text-sm text-muted-foreground text-center"
+              >
+                无可用账户
+              </div>
+            </div>
+            <div
+              v-if="showAccountDropdown"
+              class="fixed inset-0 z-10"
+              @click="showAccountDropdown = false"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div>
+          <label class="block text-sm font-medium mb-1">日期</label>
+          <input
+            v-model="fullEditForm.date"
+            type="datetime-local"
+            class="w-full px-3 py-2 rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+          />
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-sm font-medium mb-1">备注</label>
+          <textarea
+            v-model="fullEditForm.description"
+            rows="2"
+            class="w-full px-3 py-2 rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+            placeholder="添加备注..."
+          ></textarea>
+        </div>
+
+        <!-- Tags -->
+        <div>
+          <label class="block text-sm font-medium mb-1">标签</label>
+          <div
+            class="flex flex-wrap gap-2 p-2 border rounded-md bg-background focus-within:ring-2 focus-within:ring-primary/50 min-h-[42px]"
+          >
+            <span
+              v-for="(tag, index) in fullEditForm.tags"
+              :key="index"
+              class="bg-primary/10 text-primary px-2 py-0.5 rounded text-sm flex items-center gap-1"
+            >
+              {{ tag }}
+              <button
+                type="button"
+                class="hover:text-primary/80 flex items-center justify-center w-4 h-4 rounded-full hover:bg-primary/20 transition-colors"
+                @click="removeEditTag(index)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </span>
+            <input
+              v-model="tagInput"
+              type="text"
+              placeholder="输入标签..."
+              class="flex-1 bg-transparent focus:outline-none min-w-[80px] text-sm py-0.5"
+              @keydown.enter.prevent="addEditTag"
+              @keydown.tab.prevent="addEditTag"
+              @keydown.,.prevent="addEditTag"
+              @keydown.backspace="handleEditBackspace"
+            />
+          </div>
+        </div>
+
+        <!-- Template Name -->
+        <div>
+          <label class="block text-sm font-medium mb-1">模板名称</label>
+          <input
+            v-model="fullEditForm.templateName"
+            type="text"
+            class="w-full px-3 py-2 rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+            placeholder="例如：每月房租"
+          />
+        </div>
+
+        <!-- Template Folder -->
+        <div>
+          <label class="block text-sm font-medium mb-1">模板文件夹</label>
+          <input
+            v-model="fullEditForm.templateFolder"
+            type="text"
+            list="edit-template-folders"
+            class="w-full px-3 py-2 rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+            placeholder="选择或输入文件夹名称"
+          />
+          <datalist id="edit-template-folders">
+            <option v-for="folder in availableFolders" :key="folder" :value="folder" />
+          </datalist>
+          <p class="text-xs text-muted-foreground mt-1">留空则归入未分类</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="pt-2 flex gap-3">
+          <button
+            type="button"
+            class="flex-1 py-2.5 border rounded-lg hover:bg-muted transition-colors font-medium"
+            @click="closeEditModal"
+          >
+            取消
+          </button>
+          <button
+            type="button"
+            class="flex-1 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
+            @click="saveEditModal"
+          >
+            保存
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -228,6 +639,7 @@ interface Template {
   tags: string[]
   templateName: string
   templateFolder: string
+  date?: string
 }
 
 const props = defineProps<{
@@ -251,6 +663,126 @@ const editForm = ref({
   templateFolder: ''
 })
 
+// 完整编辑弹窗状态
+const showEditModal = ref(false)
+const editingTemplate = ref<Template | null>(null)
+const fullEditForm = ref({
+  templateName: '',
+  templateFolder: '',
+  type: 'expense' as 'income' | 'expense',
+  amount: 0,
+  category: '',
+  account: '默认账户',
+  description: '',
+  tags: [] as string[],
+  date: ''
+})
+
+// 分类和账户数据
+const editCategories = ref<any[]>([])
+const editAccounts = ref<any[]>([])
+
+// 下拉菜单状态
+const showCategoryDropdown = ref(false)
+const showAccountDropdown = ref(false)
+const tagInput = ref('')
+
+// 编辑弹窗辅助函数
+async function fetchEditCategories() {
+  try {
+    const data = await $fetch<{ categories: any[] }>('/api/finance/categories')
+    editCategories.value = data.categories || []
+  } catch (e) {
+    console.error('Failed to load categories', e)
+  }
+}
+
+async function fetchEditAccounts() {
+  try {
+    const data = await $fetch<{ accounts: any[] }>('/api/finance/accounts')
+    editAccounts.value = data.accounts || []
+  } catch (e) {
+    console.error('Failed to load accounts', e)
+  }
+}
+
+const editAvailableCategories = computed(() => {
+  return editCategories.value.filter((c) => c.type === fullEditForm.value.type || c.type === 'both')
+})
+
+function getEditCategoryColor(name: string) {
+  const cat = editCategories.value.find((c) => c.name === name)
+  return cat ? cat.color : '#94a3b8'
+}
+
+function addEditTag() {
+  const val = tagInput.value.trim()
+  if (val && !fullEditForm.value.tags.includes(val)) {
+    fullEditForm.value.tags.push(val)
+  }
+  tagInput.value = ''
+}
+
+function removeEditTag(index: number) {
+  fullEditForm.value.tags.splice(index, 1)
+}
+
+function handleEditBackspace(_e: KeyboardEvent) {
+  if (!tagInput.value && fullEditForm.value.tags.length > 0) {
+    fullEditForm.value.tags.pop()
+  }
+}
+
+// 保存编辑弹窗
+async function saveEditModal() {
+  if (!editingTemplate.value) return
+
+  // 验证
+  if (!fullEditForm.value.category) {
+    toast.error('请选择分类')
+    return
+  }
+  if (fullEditForm.value.amount <= 0) {
+    toast.error('金额必须大于0')
+    return
+  }
+
+  try {
+    await $fetch(`/api/finance/transactions/${editingTemplate.value.id}`, {
+      method: 'PUT',
+      body: {
+        type: fullEditForm.value.type,
+        amount: Number(fullEditForm.value.amount),
+        category: fullEditForm.value.category,
+        account: fullEditForm.value.account,
+        description: fullEditForm.value.description,
+        tags: fullEditForm.value.tags,
+        date: fullEditForm.value.date ? new Date(fullEditForm.value.date).toISOString() : undefined,
+        templateName: fullEditForm.value.templateName,
+        templateFolder: fullEditForm.value.templateFolder
+      }
+    })
+
+    // 更新本地数据
+    const t = templates.value.find((t) => t.id === editingTemplate.value!.id)
+    if (t) {
+      t.type = fullEditForm.value.type
+      t.amount = fullEditForm.value.amount
+      t.category = fullEditForm.value.category
+      t.account = fullEditForm.value.account
+      t.description = fullEditForm.value.description
+      t.tags = [...fullEditForm.value.tags]
+      t.templateName = fullEditForm.value.templateName
+      t.templateFolder = fullEditForm.value.templateFolder
+    }
+
+    closeEditModal()
+    toast.success('模板已更新')
+  } catch (e) {
+    toast.error('更新失败')
+  }
+}
+
 // Folder Editing State
 const editingFolder = ref<string | null>(null)
 const editFolderName = ref('')
@@ -259,7 +791,7 @@ const folderInputRef = ref<HTMLInputElement | null>(null)
 // Derived
 const availableFolders = computed(() => {
   const folders = new Set<string>(customFolders.value)
-  templates.value.forEach(t => {
+  templates.value.forEach((t) => {
     if (t.templateFolder) folders.add(t.templateFolder)
   })
   return Array.from(folders).sort()
@@ -267,15 +799,15 @@ const availableFolders = computed(() => {
 
 const sortedFolders = computed(() => {
   const groups: Record<string, Template[]> = {}
-  
+
   // Initialize all folders with empty arrays
-  availableFolders.value.forEach(f => {
+  availableFolders.value.forEach((f) => {
     groups[f] = []
   })
   groups['uncategorized'] = []
 
   // Group templates
-  templates.value.forEach(t => {
+  templates.value.forEach((t) => {
     const folder = t.templateFolder || 'uncategorized'
     if (!groups[folder]) groups[folder] = []
     groups[folder].push(t)
@@ -287,7 +819,7 @@ const sortedFolders = computed(() => {
       name,
       templates: items
     }))
-    .filter(folder => {
+    .filter((folder) => {
       // Always show folders with templates
       if (folder.templates.length > 0) return true
       // Show user-created folders even if empty
@@ -348,10 +880,10 @@ async function createFolder() {
   while (availableFolders.value.includes(name)) {
     name = `新建文件夹 ${counter++}`
   }
-  
+
   customFolders.value.push(name)
   saveCustomFolders()
-  
+
   await nextTick()
   startFolderEdit(name)
 }
@@ -372,9 +904,9 @@ function startFolderEdit(name: string) {
   nextTick(() => {
     // Handle both array ref (v-for) and single
     if (Array.isArray(folderInputRef.value)) {
-       folderInputRef.value[0]?.focus()
+      folderInputRef.value[0]?.focus()
     } else {
-       folderInputRef.value?.focus()
+      folderInputRef.value?.focus()
     }
   })
 }
@@ -390,7 +922,7 @@ async function saveFolderRename(oldName: string) {
     cancelFolderEdit()
     return
   }
-  
+
   if (availableFolders.value.includes(newName) && newName !== oldName) {
     toast.error('文件夹名称已存在')
     return
@@ -407,18 +939,20 @@ async function saveFolderRename(oldName: string) {
   saveCustomFolders()
 
   // 2. Update all templates in this folder
-  const templatesInFolder = templates.value.filter(t => t.templateFolder === oldName)
-  
+  const templatesInFolder = templates.value.filter((t) => t.templateFolder === oldName)
+
   if (templatesInFolder.length > 0) {
     try {
-      await Promise.all(templatesInFolder.map(t => 
-        $fetch(`/api/finance/transactions/${t.id}`, {
-          method: 'PUT',
-          body: { templateFolder: newName }
-        })
-      ))
+      await Promise.all(
+        templatesInFolder.map((t) =>
+          $fetch(`/api/finance/transactions/${t.id}`, {
+            method: 'PUT',
+            body: { templateFolder: newName }
+          })
+        )
+      )
       // Update local state
-      templatesInFolder.forEach(t => t.templateFolder = newName)
+      templatesInFolder.forEach((t) => (t.templateFolder = newName))
       toast.success('文件夹重命名成功')
     } catch (e) {
       toast.error('部分模板更新失败')
@@ -448,6 +982,31 @@ function startEdit(t: Template) {
   }
 }
 
+// 完整编辑弹窗函数
+function openEditModal(t: Template) {
+  editingTemplate.value = t
+  fullEditForm.value = {
+    templateName: t.templateName || t.category,
+    templateFolder: t.templateFolder || '',
+    type: t.type,
+    amount: t.amount,
+    category: t.category,
+    account: t.account || '默认账户',
+    description: t.description || '',
+    tags: [...(t.tags || [])],
+    date: t.date ? new Date(t.date).toISOString().slice(0, 16) : ''
+  }
+  showEditModal.value = true
+  // 加载分类和账户数据
+  fetchEditCategories()
+  fetchEditAccounts()
+}
+
+function closeEditModal() {
+  showEditModal.value = false
+  editingTemplate.value = null
+}
+
 function cancelEdit() {
   editingId.value = null
 }
@@ -461,14 +1020,14 @@ async function saveTemplate(id: string) {
         templateFolder: editForm.value.templateFolder
       }
     })
-    
+
     // Update local
-    const t = templates.value.find(t => t.id === id)
+    const t = templates.value.find((t) => t.id === id)
     if (t) {
       t.templateName = editForm.value.templateName
       t.templateFolder = editForm.value.templateFolder
     }
-    
+
     editingId.value = null
     toast.success('模板已更新')
   } catch (e) {
@@ -489,7 +1048,7 @@ async function deleteTemplate(id: string) {
 
   try {
     await $fetch(`/api/finance/transactions/${id}`, { method: 'DELETE' })
-    templates.value = templates.value.filter(t => t.id !== id)
+    templates.value = templates.value.filter((t) => t.id !== id)
     toast.success('模板已删除')
   } catch (e) {
     toast.error('删除失败')
@@ -497,12 +1056,15 @@ async function deleteTemplate(id: string) {
 }
 
 // Watchers
-watch(() => props.isOpen, (val) => {
-  if (val) {
-    fetchTemplates()
-    loadCustomFolders()
+watch(
+  () => props.isOpen,
+  (val) => {
+    if (val) {
+      fetchTemplates()
+      loadCustomFolders()
+    }
   }
-})
+)
 
 onMounted(() => {
   loadCustomFolders()

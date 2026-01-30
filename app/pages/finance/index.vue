@@ -6,8 +6,9 @@
         <h2 class="text-3xl font-bold tracking-tight">财务管理</h2>
         <p class="text-muted-foreground mt-1">追踪收支，掌握财务状况。</p>
       </div>
-      <div class="flex items-center gap-2">
-        <div class="flex items-center bg-card border rounded-lg p-1 mr-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 月份选择器 -->
+        <div class="flex items-center bg-card border rounded-lg p-1">
           <button class="p-1 hover:bg-muted rounded-md transition-colors" @click="changeMonth(-1)">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -41,45 +42,44 @@
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
           </button>
+        </div>
 
-          <div class="w-px h-4 bg-border mx-2"></div>
-
-          <div class="flex items-center gap-1 px-1">
-            <input
-              v-model="customStartDate"
-              type="date"
-              class="bg-transparent text-xs border-none focus:ring-0 p-0 w-24 text-muted-foreground hover:text-foreground"
-              @change="handleDateRangeChange"
-            />
-            <span class="text-muted-foreground">-</span>
-            <input
-              v-model="customEndDate"
-              type="date"
-              class="bg-transparent text-xs border-none focus:ring-0 p-0 w-24 text-muted-foreground hover:text-foreground"
-              @change="handleDateRangeChange"
-            />
-            <button
-              v-if="customStartDate || customEndDate"
-              class="ml-1 text-muted-foreground hover:text-foreground"
-              title="清除日期筛选"
-              @click="clearDateRange"
+        <!-- 日期范围选择器 -->
+        <div class="flex items-center bg-card border rounded-lg p-1 gap-1">
+          <input
+            v-model="customStartDate"
+            type="date"
+            class="bg-transparent text-xs border-none focus:ring-0 p-0 w-20 sm:w-24 text-muted-foreground hover:text-foreground"
+            @change="handleDateRangeChange"
+          />
+          <span class="text-muted-foreground">-</span>
+          <input
+            v-model="customEndDate"
+            type="date"
+            class="bg-transparent text-xs border-none focus:ring-0 p-0 w-20 sm:w-24 text-muted-foreground hover:text-foreground"
+            @change="handleDateRangeChange"
+          />
+          <button
+            v-if="customStartDate || customEndDate"
+            class="ml-1 text-muted-foreground hover:text-foreground"
+            title="清除日期筛选"
+            @click="clearDateRange"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
 
         <div class="flex items-center gap-2">
@@ -214,7 +214,7 @@
     </div>
 
     <!-- Summary Cards -->
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div class="card p-6 bg-card rounded-xl border shadow-sm">
         <div class="flex items-center justify-between pb-2">
           <p class="text-sm font-medium text-muted-foreground">{{ incomeLabel }}</p>
@@ -290,14 +290,16 @@
     </div>
 
     <!-- Charts Section -->
-    <div class="grid gap-6 md:grid-cols-7">
-      <div class="md:col-span-4 card bg-card rounded-xl border shadow-sm p-6">
+    <div class="grid gap-6 lg:grid-cols-7">
+      <div class="lg:col-span-4 card bg-card rounded-xl border shadow-sm p-6">
         <h3 class="font-semibold text-lg mb-4">年度收支趋势</h3>
         <FinanceTrendChart :data="stats.trend" />
       </div>
-      <div class="md:col-span-3 card bg-card rounded-xl border shadow-sm p-6">
+      <div class="lg:col-span-3 card bg-card rounded-xl border shadow-sm p-6">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="font-semibold text-lg">{{ categoryChartType === 'income' ? '收入' : '支出' }}分类占比</h3>
+          <h3 class="font-semibold text-lg">
+            {{ categoryChartType === 'income' ? '收入' : '支出' }}分类占比
+          </h3>
           <div class="flex items-center bg-muted p-1 rounded-lg">
             <button
               :class="`px-2 py-1 text-xs rounded-md transition-all ${categoryChartType === 'income' ? 'bg-background shadow text-emerald-600 font-medium' : 'text-muted-foreground hover:text-foreground'}`"
@@ -420,9 +422,9 @@ const customStartDate = ref('')
 const customEndDate = ref('')
 
 const isCustomRange = computed(() => customStartDate.value !== '' && customEndDate.value !== '')
-const incomeLabel = computed(() => isCustomRange.value ? '周期内收入' : '本月收入')
-const expenseLabel = computed(() => isCustomRange.value ? '周期内支出' : '本月支出')
-const balanceLabel = computed(() => isCustomRange.value ? '周期结余' : '结余')
+const incomeLabel = computed(() => (isCustomRange.value ? '周期内收入' : '本月收入'))
+const expenseLabel = computed(() => (isCustomRange.value ? '周期内支出' : '本月支出'))
+const balanceLabel = computed(() => (isCustomRange.value ? '周期结余' : '结余'))
 
 const transactions = ref<any[]>([])
 const stats = ref<any>({
@@ -432,7 +434,9 @@ const stats = ref<any>({
 })
 
 const currentCategoryData = computed(() => {
-  return categoryChartType.value === 'income' ? stats.value.categories.income : stats.value.categories.expense
+  return categoryChartType.value === 'income'
+    ? stats.value.categories.income
+    : stats.value.categories.expense
 })
 
 const filteredTransactions = computed(() => {

@@ -371,7 +371,90 @@
         </button>
       </div>
       <!-- Form content -->
-      <div class="flex-1 overflow-y-auto p-6 space-y-4">
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <!-- 模板信息区域 - 突出显示 -->
+        <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 space-y-4">
+          <div class="flex items-center gap-2 text-primary font-medium text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            模板信息
+          </div>
+          <!-- Template Name -->
+          <div>
+            <label class="block text-sm font-medium mb-1.5">模板名称 <span class="text-red-500">*</span></label>
+            <input
+              v-model="fullEditForm.templateName"
+              type="text"
+              class="w-full px-3 py-2.5 rounded-lg border-2 border-primary/30 bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-base"
+              placeholder="例如：每月房租"
+            />
+          </div>
+          <!-- Template Folder -->
+          <div class="relative">
+            <label class="block text-sm font-medium mb-1.5">模板文件夹</label>
+            <button
+              type="button"
+              class="w-full px-3 py-2.5 rounded-lg border-2 border-primary/30 bg-background text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
+              @click="showFolderDropdown = !showFolderDropdown"
+            >
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                </svg>
+                <span v-if="fullEditForm.templateFolder" class="truncate">{{ fullEditForm.templateFolder }}</span>
+                <span v-else class="text-muted-foreground">未分类</span>
+              </div>
+              <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                ></path>
+              </svg>
+            </button>
+            <div
+              v-if="showFolderDropdown"
+              class="absolute z-20 w-full mt-1 bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto p-1 animate-in zoom-in-95 duration-100"
+            >
+              <!-- 未分类选项 -->
+              <button
+                type="button"
+                class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-sm hover:bg-muted text-left"
+                @click="fullEditForm.templateFolder = ''; showFolderDropdown = false"
+              >
+                <span class="text-muted-foreground">未分类</span>
+              </button>
+              <!-- 已有文件夹 -->
+              <button
+                v-for="folder in availableFolders"
+                :key="folder"
+                type="button"
+                class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-sm hover:bg-muted text-left"
+                @click="fullEditForm.templateFolder = folder; showFolderDropdown = false"
+              >
+                <svg class="w-4 h-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                </svg>
+                <span>{{ folder }}</span>
+              </button>
+            </div>
+            <div
+              v-if="showFolderDropdown"
+              class="fixed inset-0 z-10"
+              @click="showFolderDropdown = false"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 分隔线 -->
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-px bg-border"></div>
+          <span class="text-xs text-muted-foreground">交易详情</span>
+          <div class="flex-1 h-px bg-border"></div>
+        </div>
+
         <!-- Type Switcher -->
         <div class="grid grid-cols-2 gap-2 bg-muted p-1 rounded-lg">
           <button
@@ -577,33 +660,6 @@
           </div>
         </div>
 
-        <!-- Template Name -->
-        <div>
-          <label class="block text-sm font-medium mb-1">模板名称</label>
-          <input
-            v-model="fullEditForm.templateName"
-            type="text"
-            class="w-full px-3 py-2 rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
-            placeholder="例如：每月房租"
-          />
-        </div>
-
-        <!-- Template Folder -->
-        <div>
-          <label class="block text-sm font-medium mb-1">模板文件夹</label>
-          <input
-            v-model="fullEditForm.templateFolder"
-            type="text"
-            list="edit-template-folders"
-            class="w-full px-3 py-2 rounded-md border bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
-            placeholder="选择或输入文件夹名称"
-          />
-          <datalist id="edit-template-folders">
-            <option v-for="folder in availableFolders" :key="folder" :value="folder" />
-          </datalist>
-          <p class="text-xs text-muted-foreground mt-1">留空则归入未分类</p>
-        </div>
-
         <!-- Action Buttons -->
         <div class="pt-2 flex gap-3">
           <button
@@ -685,6 +741,7 @@ const editAccounts = ref<any[]>([])
 // 下拉菜单状态
 const showCategoryDropdown = ref(false)
 const showAccountDropdown = ref(false)
+const showFolderDropdown = ref(false)
 const tagInput = ref('')
 
 // 编辑弹窗辅助函数

@@ -343,17 +343,27 @@
   <!-- Template Edit Modal -->
   <div
     v-if="showEditModal"
-    class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+    class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-md p-4 animate-in fade-in duration-300"
     @click.self="closeEditModal"
   >
     <div
-      class="bg-background rounded-xl shadow-xl w-full max-w-2xl overflow-hidden border animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]"
+      class="bg-background rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden border-2 border-border/50 animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh]"
       @click.stop
     >
       <!-- Header -->
-      <div class="px-6 py-4 border-b flex justify-between items-center bg-muted/30 shrink-0">
-        <h3 class="font-semibold text-lg">编辑模板</h3>
-        <button class="text-muted-foreground hover:text-foreground" @click="closeEditModal">
+      <div class="px-8 py-5 border-b-2 flex justify-between items-center bg-gradient-to-r from-muted/40 to-muted/20 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+            <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+          </div>
+          <h3 class="font-bold text-xl">编辑模板</h3>
+        </div>
+        <button 
+          class="w-9 h-9 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all flex items-center justify-center group" 
+          @click="closeEditModal"
+        >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="20"
@@ -364,6 +374,7 @@
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
+            class="group-hover:rotate-90 transition-transform duration-200"
           >
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -371,73 +382,92 @@
         </button>
       </div>
       <!-- Form content -->
-      <div class="flex-1 overflow-y-auto p-8 space-y-6">
+      <div class="flex-1 overflow-y-auto p-8 space-y-7">
         <!-- 模板信息区域 - 突出显示 -->
-        <div class="bg-gradient-to-br from-primary/5 to-primary/10 border-2 border-primary/20 rounded-2xl p-6 space-y-5 shadow-sm">
-          <div class="flex items-center gap-2.5 text-primary font-semibold">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-            </svg>
-            <span class="text-base">模板信息</span>
+        <div class="relative bg-gradient-to-br from-primary/8 via-primary/5 to-transparent border-2 border-primary/25 rounded-2xl p-7 space-y-6 shadow-lg shadow-primary/5 overflow-hidden">
+          <!-- 装饰性背景 -->
+          <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+          <div class="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2"></div>
+          
+          <div class="relative flex items-center gap-3 text-primary">
+            <div class="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </div>
+            <span class="text-base font-bold">模板信息</span>
           </div>
           
-          <div class="grid grid-cols-2 gap-5">
+          <div class="relative grid grid-cols-2 gap-6">
             <!-- Template Name -->
             <div class="col-span-2">
-              <label class="block text-sm font-semibold mb-2 text-foreground">
-                模板名称 <span class="text-red-500 text-base">*</span>
+              <label class="block text-sm font-bold mb-2.5 text-foreground flex items-center gap-1.5">
+                <span>模板名称</span>
+                <span class="text-red-500 text-lg">*</span>
               </label>
-              <input
-                v-model="fullEditForm.templateName"
-                type="text"
-                class="w-full px-4 py-3 rounded-xl border-2 border-primary/30 bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-base font-medium transition-all"
-                placeholder="例如：每月房租"
-              />
+              <div class="relative group">
+                <input
+                  v-model="fullEditForm.templateName"
+                  type="text"
+                  class="w-full px-4 py-3.5 rounded-xl border-2 border-primary/30 bg-background/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary focus:bg-background text-base font-medium transition-all placeholder:text-muted-foreground/50 hover:border-primary/40"
+                  placeholder="例如：每月房租"
+                />
+                <div class="absolute inset-0 rounded-xl bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none -z-10"></div>
+              </div>
             </div>
             
             <!-- Template Folder -->
             <div class="relative col-span-2">
-              <label class="block text-sm font-semibold mb-2 text-foreground">模板文件夹</label>
+              <label class="block text-sm font-bold mb-2.5 text-foreground">模板文件夹</label>
               <button
                 type="button"
-                class="w-full px-4 py-3 rounded-xl border-2 border-primary/30 bg-background text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all hover:border-primary/50"
+                class="w-full px-4 py-3.5 rounded-xl border-2 border-primary/30 bg-background/50 backdrop-blur-sm text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all hover:border-primary/40 hover:bg-background group"
                 @click="showFolderDropdown = !showFolderDropdown"
               >
-                <div class="flex items-center gap-2.5">
-                  <svg class="w-5 h-5 text-primary/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
-                  </svg>
-                  <span v-if="fullEditForm.templateFolder" class="truncate font-medium">{{ fullEditForm.templateFolder }}</span>
-                  <span v-else class="text-muted-foreground">未分类</span>
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/15 transition-colors">
+                    <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                    </svg>
+                  </div>
+                  <span v-if="fullEditForm.templateFolder" class="truncate font-semibold">{{ fullEditForm.templateFolder }}</span>
+                  <span v-else class="text-muted-foreground font-medium">未分类</span>
                 </div>
-                <svg class="w-5 h-5 opacity-50 transition-transform" :class="{ 'rotate-180': showFolderDropdown }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                <svg class="w-5 h-5 opacity-50 transition-all duration-300" :class="{ 'rotate-180': showFolderDropdown, 'text-primary': showFolderDropdown }" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
               <div
                 v-if="showFolderDropdown"
-                class="absolute z-20 w-full mt-2 bg-background border-2 rounded-xl shadow-xl max-h-60 overflow-y-auto p-1.5 animate-in zoom-in-95 duration-100"
+                class="absolute z-20 w-full mt-2 bg-background/95 backdrop-blur-xl border-2 border-border/50 rounded-xl shadow-2xl max-h-60 overflow-y-auto p-2 animate-in zoom-in-95 duration-200"
               >
                 <!-- 未分类选项 -->
                 <button
                   type="button"
-                  class="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg hover:bg-primary/10 text-left transition-colors"
+                  class="w-full flex items-center gap-3 px-4 py-3 text-sm rounded-lg hover:bg-primary/10 text-left transition-all group"
                   @click="fullEditForm.templateFolder = ''; showFolderDropdown = false"
                 >
-                  <span class="text-muted-foreground font-medium">未分类</span>
+                  <div class="w-7 h-7 rounded-lg bg-muted flex items-center justify-center group-hover:bg-primary/15 transition-colors">
+                    <svg class="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </div>
+                  <span class="text-muted-foreground font-semibold group-hover:text-foreground transition-colors">未分类</span>
                 </button>
                 <!-- 已有文件夹 -->
                 <button
                   v-for="folder in availableFolders"
                   :key="folder"
                   type="button"
-                  class="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg hover:bg-primary/10 text-left transition-colors"
+                  class="w-full flex items-center gap-3 px-4 py-3 text-sm rounded-lg hover:bg-primary/10 text-left transition-all group"
                   @click="fullEditForm.templateFolder = folder; showFolderDropdown = false"
                 >
-                  <svg class="w-4 h-4 text-primary/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
-                  </svg>
-                  <span class="font-medium">{{ folder }}</span>
+                  <div class="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                    <svg class="w-3.5 h-3.5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                    </svg>
+                  </div>
+                  <span class="font-semibold group-hover:text-primary transition-colors">{{ folder }}</span>
                 </button>
               </div>
               <div
@@ -450,37 +480,48 @@
         </div>
 
         <!-- 分隔线 -->
-        <div class="flex items-center gap-4">
-          <div class="flex-1 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
-          <span class="text-sm font-medium text-muted-foreground px-3 py-1 bg-muted/50 rounded-full">交易详情</span>
-          <div class="flex-1 h-px bg-gradient-to-r from-transparent via-border to-transparent"></div>
+        <div class="flex items-center gap-4 py-2">
+          <div class="flex-1 h-[2px] bg-gradient-to-r from-transparent via-border/60 to-transparent"></div>
+          <div class="flex items-center gap-2 px-4 py-1.5 bg-muted/50 rounded-full border border-border/50">
+            <svg class="w-3.5 h-3.5 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider">交易详情</span>
+          </div>
+          <div class="flex-1 h-[2px] bg-gradient-to-r from-transparent via-border/60 to-transparent"></div>
         </div>
 
         <!-- Type Switcher -->
-        <div class="grid grid-cols-2 gap-3 bg-muted/50 p-1.5 rounded-xl">
+        <div class="relative grid grid-cols-2 gap-3 bg-gradient-to-br from-muted/60 to-muted/40 p-2 rounded-2xl shadow-inner">
           <button
             type="button"
-            :class="`py-3 text-base font-semibold rounded-lg transition-all ${fullEditForm.type === 'expense' ? 'bg-background shadow-md text-red-600 scale-[1.02]' : 'text-muted-foreground hover:text-foreground hover:bg-background/50'}`"
+            :class="`relative py-4 text-base font-bold rounded-xl transition-all duration-300 ${fullEditForm.type === 'expense' ? 'bg-gradient-to-br from-red-50 to-red-100 dark:from-red-950/50 dark:to-red-900/30 shadow-lg text-red-600 dark:text-red-400 scale-[1.03] border-2 border-red-200 dark:border-red-800' : 'text-muted-foreground hover:text-foreground hover:bg-background/60 border-2 border-transparent'}`"
             @click="fullEditForm.type = 'expense'; fullEditForm.category = ''"
           >
-            <div class="flex items-center justify-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
-              </svg>
-              支出
+            <div class="flex items-center justify-center gap-2.5">
+              <div :class="`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${fullEditForm.type === 'expense' ? 'bg-red-500/15 dark:bg-red-500/20' : 'bg-muted/50'}`">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+              </div>
+              <span>支出</span>
             </div>
+            <div v-if="fullEditForm.type === 'expense'" class="absolute inset-0 rounded-xl bg-gradient-to-br from-red-500/5 to-transparent pointer-events-none"></div>
           </button>
           <button
             type="button"
-            :class="`py-3 text-base font-semibold rounded-lg transition-all ${fullEditForm.type === 'income' ? 'bg-background shadow-md text-emerald-600 scale-[1.02]' : 'text-muted-foreground hover:text-foreground hover:bg-background/50'}`"
+            :class="`relative py-4 text-base font-bold rounded-xl transition-all duration-300 ${fullEditForm.type === 'income' ? 'bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-950/50 dark:to-emerald-900/30 shadow-lg text-emerald-600 dark:text-emerald-400 scale-[1.03] border-2 border-emerald-200 dark:border-emerald-800' : 'text-muted-foreground hover:text-foreground hover:bg-background/60 border-2 border-transparent'}`"
             @click="fullEditForm.type = 'income'; fullEditForm.category = ''"
           >
-            <div class="flex items-center justify-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-              </svg>
-              收入
+            <div class="flex items-center justify-center gap-2.5">
+              <div :class="`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${fullEditForm.type === 'income' ? 'bg-emerald-500/15 dark:bg-emerald-500/20' : 'bg-muted/50'}`">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+              </div>
+              <span>收入</span>
             </div>
+            <div v-if="fullEditForm.type === 'income'" class="absolute inset-0 rounded-xl bg-gradient-to-br from-emerald-500/5 to-transparent pointer-events-none"></div>
           </button>
         </div>
 
@@ -488,56 +529,76 @@
         <div class="grid grid-cols-2 gap-6">
           <!-- Amount -->
           <div class="col-span-2">
-            <label class="block text-sm font-semibold mb-2">金额 <span class="text-red-500">*</span></label>
-            <div class="relative">
-              <span class="absolute left-4 top-3.5 text-muted-foreground font-semibold text-lg">¥</span>
+            <label class="block text-sm font-bold mb-2.5 flex items-center gap-1.5">
+              <span>金额</span>
+              <span class="text-red-500 text-lg">*</span>
+            </label>
+            <div class="relative group">
+              <div class="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-focus-within:bg-primary/15 transition-colors">
+                  <span class="text-primary font-bold text-base">¥</span>
+                </div>
+              </div>
               <input
                 v-model="fullEditForm.amount"
                 type="number"
                 step="0.01"
-                class="w-full pl-10 pr-4 py-3 rounded-xl border-2 bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-lg font-semibold transition-all"
+                class="w-full pl-16 pr-4 py-4 rounded-xl border-2 bg-background/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary focus:bg-background text-xl font-bold transition-all placeholder:text-muted-foreground/40 hover:border-primary/30"
                 placeholder="0.00"
               />
+              <div class="absolute inset-0 rounded-xl bg-primary/5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-0 transition-opacity pointer-events-none -z-10"></div>
             </div>
           </div>
 
           <!-- Category -->
           <div class="relative">
-            <label class="block text-sm font-semibold mb-2">分类 <span class="text-red-500">*</span></label>
+            <label class="block text-sm font-bold mb-2.5 flex items-center gap-1.5">
+              <span>分类</span>
+              <span class="text-red-500 text-lg">*</span>
+            </label>
             <button
               type="button"
-              class="w-full px-4 py-3 rounded-xl border-2 bg-background text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all hover:border-primary/30"
+              class="w-full px-4 py-3.5 rounded-xl border-2 bg-background/50 backdrop-blur-sm text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all hover:border-primary/30 hover:bg-background group"
               @click="showCategoryDropdown = !showCategoryDropdown"
             >
-              <div v-if="fullEditForm.category" class="flex items-center gap-2.5">
-                <div
-                  class="w-4 h-4 rounded-full ring-2 ring-offset-2 ring-offset-background"
-                  :style="{ backgroundColor: getEditCategoryColor(fullEditForm.category), ringColor: getEditCategoryColor(fullEditForm.category) + '40' }"
-                ></div>
-                <span class="truncate font-medium">{{ fullEditForm.category }}</span>
+              <div v-if="fullEditForm.category" class="flex items-center gap-3">
+                <div class="relative">
+                  <div
+                    class="w-5 h-5 rounded-full shadow-sm"
+                    :style="{ backgroundColor: getEditCategoryColor(fullEditForm.category) }"
+                  ></div>
+                  <div
+                    class="absolute inset-0 rounded-full blur-sm opacity-50"
+                    :style="{ backgroundColor: getEditCategoryColor(fullEditForm.category) }"
+                  ></div>
+                </div>
+                <span class="truncate font-semibold">{{ fullEditForm.category }}</span>
               </div>
-              <span v-else class="text-muted-foreground">选择分类</span>
-              <svg class="w-5 h-5 opacity-50 transition-transform" :class="{ 'rotate-180': showCategoryDropdown }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              <span v-else class="text-muted-foreground font-medium">选择分类</span>
+              <svg class="w-5 h-5 opacity-50 transition-all duration-300 group-hover:opacity-100" :class="{ 'rotate-180 text-primary': showCategoryDropdown }" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
               </svg>
             </button>
             <div
               v-if="showCategoryDropdown"
-              class="absolute z-20 w-full mt-2 bg-background border-2 rounded-xl shadow-xl max-h-60 overflow-y-auto p-1.5 animate-in zoom-in-95 duration-100"
+              class="absolute z-20 w-full mt-2 bg-background/95 backdrop-blur-xl border-2 border-border/50 rounded-xl shadow-2xl max-h-60 overflow-y-auto p-2 animate-in zoom-in-95 duration-200"
             >
               <button
                 v-for="c in editAvailableCategories"
                 :key="c.id"
                 type="button"
-                class="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm rounded-lg hover:bg-primary/10 text-left transition-colors"
+                class="w-full flex items-center gap-3 px-4 py-3 text-sm rounded-lg hover:bg-primary/10 text-left transition-all group"
                 @click="fullEditForm.category = c.name; showCategoryDropdown = false"
               >
-                <div class="w-4 h-4 rounded-full" :style="{ backgroundColor: c.color }"></div>
-                <span class="font-medium">{{ c.name }}</span>
+                <div class="relative">
+                  <div class="w-5 h-5 rounded-full shadow-sm" :style="{ backgroundColor: c.color }"></div>
+                  <div class="absolute inset-0 rounded-full blur-sm opacity-0 group-hover:opacity-50 transition-opacity" :style="{ backgroundColor: c.color }"></div>
+                </div>
+                <span class="font-semibold group-hover:text-primary transition-colors">{{ c.name }}</span>
               </button>
               <div
                 v-if="editAvailableCategories.length === 0"
-                class="px-3 py-3 text-sm text-muted-foreground text-center"
+                class="px-4 py-4 text-sm text-muted-foreground text-center font-medium"
               >
                 暂无{{ fullEditForm.type === 'expense' ? '支出' : '收入' }}分类
               </div>
@@ -551,35 +612,35 @@
 
           <!-- Account -->
           <div class="relative">
-            <label class="block text-sm font-semibold mb-2">账户</label>
+            <label class="block text-sm font-bold mb-2.5">账户</label>
             <button
               type="button"
-              class="w-full px-4 py-3 rounded-xl border-2 bg-background text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all hover:border-primary/30"
+              class="w-full px-4 py-3.5 rounded-xl border-2 bg-background/50 backdrop-blur-sm text-left flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all hover:border-primary/30 hover:bg-background group"
               @click="showAccountDropdown = !showAccountDropdown"
             >
-              <span v-if="fullEditForm.account" class="truncate font-medium">{{ fullEditForm.account }}</span>
-              <span v-else class="text-muted-foreground">选择账户</span>
-              <svg class="w-5 h-5 opacity-50 transition-transform" :class="{ 'rotate-180': showAccountDropdown }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              <span v-if="fullEditForm.account" class="truncate font-semibold">{{ fullEditForm.account }}</span>
+              <span v-else class="text-muted-foreground font-medium">选择账户</span>
+              <svg class="w-5 h-5 opacity-50 transition-all duration-300 group-hover:opacity-100" :class="{ 'rotate-180 text-primary': showAccountDropdown }" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
               </svg>
             </button>
             <div
               v-if="showAccountDropdown"
-              class="absolute z-20 w-full mt-2 bg-background border-2 rounded-xl shadow-xl max-h-60 overflow-y-auto p-1.5 animate-in zoom-in-95 duration-100"
+              class="absolute z-20 w-full mt-2 bg-background/95 backdrop-blur-xl border-2 border-border/50 rounded-xl shadow-2xl max-h-60 overflow-y-auto p-2 animate-in zoom-in-95 duration-200"
             >
               <button
                 v-for="acc in editAccounts"
                 :key="acc.id"
                 type="button"
-                class="w-full flex items-center justify-between px-3 py-2.5 text-sm rounded-lg hover:bg-primary/10 text-left transition-colors"
+                class="w-full flex items-center justify-between px-4 py-3 text-sm rounded-lg hover:bg-primary/10 text-left transition-all group"
                 @click="fullEditForm.account = acc.name; showAccountDropdown = false"
               >
-                <span class="font-medium">{{ acc.name }}</span>
-                <span class="text-xs text-muted-foreground font-semibold">¥{{ acc.balance?.toFixed(2) || '0.00' }}</span>
+                <span class="font-semibold group-hover:text-primary transition-colors">{{ acc.name }}</span>
+                <span class="text-xs text-muted-foreground font-bold px-2 py-1 bg-muted/50 rounded-md group-hover:bg-primary/10 transition-colors">¥{{ acc.balance?.toFixed(2) || '0.00' }}</span>
               </button>
               <div
                 v-if="editAccounts.length === 0"
-                class="px-3 py-3 text-sm text-muted-foreground text-center"
+                class="px-4 py-4 text-sm text-muted-foreground text-center font-medium"
               >
                 无可用账户
               </div>
@@ -593,40 +654,49 @@
 
           <!-- Date -->
           <div class="col-span-2">
-            <label class="block text-sm font-semibold mb-2">日期</label>
-            <input
-              v-model="fullEditForm.date"
-              type="datetime-local"
-              class="w-full px-4 py-3 rounded-xl border-2 bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-            />
+            <label class="block text-sm font-bold mb-2.5">日期</label>
+            <div class="relative group">
+              <input
+                v-model="fullEditForm.date"
+                type="datetime-local"
+                class="w-full px-4 py-3.5 rounded-xl border-2 bg-background/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary focus:bg-background transition-all hover:border-primary/30 font-medium"
+              />
+              <div class="absolute inset-0 rounded-xl bg-primary/5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-0 transition-opacity pointer-events-none -z-10"></div>
+            </div>
           </div>
 
           <!-- Description -->
           <div class="col-span-2">
-            <label class="block text-sm font-semibold mb-2">备注</label>
-            <textarea
-              v-model="fullEditForm.description"
-              rows="3"
-              class="w-full px-4 py-3 rounded-xl border-2 bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none transition-all"
-              placeholder="添加备注..."
-            ></textarea>
+            <label class="block text-sm font-bold mb-2.5">备注</label>
+            <div class="relative group">
+              <textarea
+                v-model="fullEditForm.description"
+                rows="3"
+                class="w-full px-4 py-3.5 rounded-xl border-2 bg-background/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary focus:bg-background resize-none transition-all hover:border-primary/30 font-medium placeholder:text-muted-foreground/50"
+                placeholder="添加备注..."
+              ></textarea>
+              <div class="absolute inset-0 rounded-xl bg-primary/5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-0 transition-opacity pointer-events-none -z-10"></div>
+            </div>
           </div>
 
           <!-- Tags -->
           <div class="col-span-2">
-            <label class="block text-sm font-semibold mb-2">标签</label>
+            <label class="block text-sm font-bold mb-2.5">标签</label>
             <div
-              class="flex flex-wrap gap-2 p-3 border-2 rounded-xl bg-background focus-within:ring-2 focus-within:ring-primary/50 min-h-[52px] transition-all"
+              class="flex flex-wrap gap-2.5 p-4 border-2 rounded-xl bg-background/50 backdrop-blur-sm focus-within:ring-2 focus-within:ring-primary/40 focus-within:border-primary focus-within:bg-background min-h-[60px] transition-all hover:border-primary/30 group"
             >
               <span
                 v-for="(tag, index) in fullEditForm.tags"
                 :key="index"
-                class="bg-primary/10 text-primary px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 hover:bg-primary/20 transition-colors"
+                class="bg-gradient-to-br from-primary/15 to-primary/10 text-primary px-3.5 py-2 rounded-lg text-sm font-bold flex items-center gap-2 hover:from-primary/20 hover:to-primary/15 transition-all shadow-sm hover:shadow group/tag"
               >
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                </svg>
                 {{ tag }}
                 <button
                   type="button"
-                  class="hover:text-primary/80 flex items-center justify-center w-4 h-4 rounded-full hover:bg-primary/30 transition-colors"
+                  class="w-5 h-5 rounded-full hover:bg-primary/25 flex items-center justify-center transition-all opacity-70 hover:opacity-100 group-hover/tag:opacity-100"
                   @click="removeEditTag(index)"
                 >
                   <svg
@@ -636,7 +706,7 @@
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
-                    stroke-width="2.5"
+                    stroke-width="3"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   >
@@ -649,7 +719,7 @@
                 v-model="tagInput"
                 type="text"
                 placeholder="输入标签..."
-                class="flex-1 bg-transparent focus:outline-none min-w-[120px] text-sm py-1"
+                class="flex-1 bg-transparent focus:outline-none min-w-[140px] text-sm py-2 font-medium placeholder:text-muted-foreground/50"
                 @keydown.enter.prevent="addEditTag"
                 @keydown.tab.prevent="addEditTag"
                 @keydown.,.prevent="addEditTag"
@@ -660,25 +730,28 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="pt-4 flex gap-4">
+        <div class="pt-6 flex gap-4 border-t-2 border-border/50">
           <button
             type="button"
-            class="flex-1 py-3.5 border-2 rounded-xl hover:bg-muted transition-all font-semibold text-base hover:border-primary/30"
+            class="flex-1 py-4 border-2 rounded-xl hover:bg-muted/50 transition-all font-bold text-base hover:border-primary/30 group flex items-center justify-center gap-2"
             @click="closeEditModal"
           >
+            <svg class="w-5 h-5 opacity-70 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
             取消
           </button>
           <button
             type="button"
-            class="flex-1 py-3.5 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all font-semibold text-base shadow-lg hover:shadow-xl hover:scale-[1.02]"
+            class="flex-1 py-4 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground rounded-xl hover:from-primary/90 hover:to-primary/80 transition-all font-bold text-base shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2.5 group"
             @click="saveEditModal"
           >
-            <div class="flex items-center justify-center gap-2">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            <div class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
               </svg>
-              保存模板
             </div>
+            保存模板
           </button>
         </div>
       </div>

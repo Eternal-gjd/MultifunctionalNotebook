@@ -289,6 +289,8 @@ const teamMode = ref(false)
 // Provide teamMode to child components
 provide('teamMode', teamMode)
 
+watchEffect(() => { if (process.client) document.documentElement.classList.toggle('team-mode', teamMode.value) })
+
 onMounted(async () => {
   try {
     await fetchMyTeam()

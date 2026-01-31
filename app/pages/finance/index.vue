@@ -264,7 +264,7 @@
       <div class="card p-6 bg-card rounded-xl border shadow-sm">
         <div class="flex items-center justify-between pb-2">
           <p class="text-sm font-medium text-muted-foreground">{{ balanceLabel }}</p>
-          <div class="p-2 rounded-full bg-blue-100 text-blue-600">
+          <div class="p-2 rounded-full bg-primary/10 text-primary">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -282,7 +282,7 @@
           </div>
         </div>
         <div
-          :class="`text-2xl font-bold ${stats.monthly.balance >= 0 ? 'text-blue-600' : 'text-red-600'}`"
+          :class="`text-2xl font-bold ${stats.monthly.balance >= 0 ? 'text-primary' : 'text-red-600'}`"
         >
           {{ stats.monthly.balance >= 0 ? '+' : '' }}¥{{ stats.monthly.balance.toFixed(2) }}
         </div>

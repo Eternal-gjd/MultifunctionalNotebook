@@ -139,7 +139,7 @@
                         'text-xs px-2.5 py-1 rounded-full text-center self-start sm:self-center',
                         todo.priority === 'high' ? 'bg-red-100 text-red-700' : 
                         todo.priority === 'medium' ? 'bg-amber-100 text-amber-700' : 
-                        'bg-blue-100 text-blue-700'
+                         'bg-primary/10 text-primary'
                      ]">
                         {{ todo.priority === 'high' ? '高优先级' : todo.priority === 'medium' ? '中优先级' : '低优先级' }}
                      </span>

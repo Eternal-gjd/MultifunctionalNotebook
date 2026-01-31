@@ -22,7 +22,7 @@
               ? 'bg-red-600 dark:bg-red-700 text-white'
               : toast.type === 'warning'
                 ? 'bg-amber-500 dark:bg-amber-600 text-white'
-                : 'bg-blue-600 dark:bg-blue-700 text-white'
+                : 'bg-primary dark:bg-primary text-white'
         ]"
       >
         <!-- Icon & Message -->

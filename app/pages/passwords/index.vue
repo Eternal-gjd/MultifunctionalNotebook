@@ -34,7 +34,7 @@
 
     <!-- 加载中 -->
     <div v-if="loading" class="flex justify-center py-12">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
     </div>
 
     <!-- 设置主密码 -->
@@ -42,10 +42,10 @@
       <div class="card p-6">
         <div class="text-center mb-6">
           <div
-            class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4"
+            class="w-16 h-16 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4"
           >
             <svg
-              class="w-8 h-8 text-blue-600"
+              class="w-8 h-8 text-primary"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -197,7 +197,7 @@
           <div class="text-center">
             <button
               type="button"
-              class="text-sm text-blue-600 hover:underline"
+              class="text-sm text-primary hover:underline"
               @click="showResetModal = true"
             >
               忘记主密码？使用恢复码重置
@@ -259,9 +259,9 @@
           <div class="flex items-start justify-between mb-3">
             <div class="flex items-center gap-3">
               <div
-                class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center"
+                class="w-10 h-10 rounded-lg bg-primary/10 dark:bg-primary/20 flex items-center justify-center"
               >
-                <span class="text-blue-600 font-semibold">{{
+                <span class="text-primary font-semibold">{{
                   item.decrypted?.title?.charAt(0)?.toUpperCase() || '?'
                 }}</span>
               </div>

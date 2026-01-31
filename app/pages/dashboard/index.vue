@@ -68,7 +68,7 @@
       <div class="card p-6 hover:shadow-lg transition-shadow duration-300">
         <div class="flex items-center justify-between space-y-0 pb-2">
           <p class="text-sm font-medium text-muted-foreground">活跃笔记</p>
-          <div class="p-2 rounded-full bg-blue-500">
+          <div class="p-2 rounded-full bg-primary">
             <svg
               class="w-4 h-4 text-white"
               viewBox="0 0 24 24"
@@ -311,7 +311,7 @@
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="mb-2 text-blue-500"
+                class="mb-2 text-primary"
               >
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                 <polyline points="14 2 14 8 20 8"></polyline>

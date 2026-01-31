@@ -7,7 +7,7 @@
 
     <!-- 加载中 -->
     <div v-if="loading" class="flex justify-center py-12">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
     </div>
 
     <div v-else>
@@ -20,7 +20,7 @@
             class="py-3 px-1 border-b-2 font-medium text-sm transition-colors"
             :class="
               activeTab === tab.id
-                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                ? 'border-primary text-primary dark:text-primary'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
             "
             @click="activeTab = tab.id"
@@ -41,10 +41,10 @@
                 <p class="text-3xl font-bold mt-1">{{ stats?.users.total || 0 }}</p>
               </div>
               <div
-                class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center"
+                class="w-12 h-12 bg-primary/10 dark:bg-primary/20 rounded-lg flex items-center justify-center"
               >
                 <svg
-                  class="w-6 h-6 text-blue-600"
+                  class="w-6 h-6 text-primary"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -328,7 +328,7 @@
               <button
                 class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
                 :class="
-                  configForm.registrationEnabled ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
+                  configForm.registrationEnabled ? 'bg-primary' : 'bg-gray-300 dark:bg-gray-600'
                 "
                 @click="configForm.registrationEnabled = !configForm.registrationEnabled"
               >
@@ -420,7 +420,7 @@
                 <td class="p-4">{{ log.userEmail }}</td>
                 <td class="p-4">
                   <span
-                    class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+                    class="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary"
                   >
                     {{ log.action }}
                   </span>

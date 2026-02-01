@@ -20,16 +20,20 @@ const classes = computed(() => {
   const base = 'inline-flex items-center rounded-full font-medium'
 
   const sizes = {
-    sm: 'px-2.5 py-0.5 text-xs',
-    md: 'px-3 py-1 text-sm'
+    sm: 'px-2 py-0.5 text-xs',
+    md: 'px-2.5 py-0.5 text-sm'
   }
 
   const variants = {
-    default: 'bg-gray-100 text-gray-800 dark:bg-dark-700 dark:text-gray-300',
-    success: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
-    warning: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-    error: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-    info: 'bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary'
+    default:
+      'bg-gray-100 text-gray-700 dark:bg-gray-800/80 dark:text-gray-300 ring-1 ring-inset ring-gray-500/10 dark:ring-gray-400/20',
+    success:
+      'bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400 ring-1 ring-inset ring-green-600/20 dark:ring-green-400/20',
+    warning:
+      'bg-yellow-50 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400 ring-1 ring-inset ring-yellow-600/20 dark:ring-yellow-400/20',
+    error:
+      'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400 ring-1 ring-inset ring-red-600/10 dark:ring-red-400/20',
+    info: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400 ring-1 ring-inset ring-blue-700/10 dark:ring-blue-400/20'
   }
 
   return [base, sizes[props.size], variants[props.variant]].join(' ')

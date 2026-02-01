@@ -15,8 +15,8 @@ const props = withDefaults(
 const paddingClass = computed(() => {
   const paddings = {
     none: 'p-0',
-    sm: 'p-3',
-    md: 'p-5',
+    sm: 'p-4',
+    md: 'p-6',
     lg: 'p-8'
   }
   return paddings[props.padding]
@@ -25,14 +25,10 @@ const paddingClass = computed(() => {
 
 <template>
   <div
-    class="bg-white rounded-lg shadow-sm border border-gray-100 dark:bg-dark-800 dark:border-dark-700 overflow-hidden transition-all duration-200"
-    :class="[
-      hover
-        ? 'hover:shadow-md hover:border-gray-200 dark:hover:border-dark-600 cursor-pointer transform hover:-translate-y-0.5'
-        : ''
-    ]"
+    class="bg-card rounded-xl shadow-sm border border-border overflow-hidden transition-all duration-300 dark:shadow-none dark:bg-gray-800/50 dark:border-gray-700/50"
+    :class="[hover ? 'hover:shadow-md cursor-pointer transform hover:-translate-y-1' : '']"
   >
-    <div v-if="$slots.header" class="px-5 py-4 border-b border-gray-100 dark:border-dark-700">
+    <div v-if="$slots.header" class="px-6 py-4 border-b border-border">
       <slot name="header" />
     </div>
 
@@ -40,10 +36,7 @@ const paddingClass = computed(() => {
       <slot />
     </div>
 
-    <div
-      v-if="$slots.footer"
-      class="px-5 py-4 bg-gray-50 border-t border-gray-100 dark:bg-dark-900/30 dark:border-dark-700"
-    >
+    <div v-if="$slots.footer" class="px-6 py-4 bg-muted/50 border-t border-border">
       <slot name="footer" />
     </div>
   </div>

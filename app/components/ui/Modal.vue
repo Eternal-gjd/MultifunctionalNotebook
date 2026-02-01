@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -15,15 +15,70 @@ const props = withDefaults(
 
 const emit = defineEmits(['update:modelValue', 'close'])
 
+const modalRef = ref<HTMLElement | null>(null)
+const previousActiveElement = ref<HTMLElement | null>(null)
+
 const close = () => {
   emit('update:modelValue', false)
   emit('close')
+}
+
+// Focus Management
+watch(
+  () => props.modelValue,
+  async (isOpen) => {
+    if (isOpen) {
+      previousActiveElement.value = document.activeElement as HTMLElement
+      await nextTick()
+      if (modalRef.value) {
+        // Find first focusable element
+        const focusable = modalRef.value.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+        if (focusable.length > 0) {
+          ;(focusable[0] as HTMLElement).focus()
+        } else {
+          modalRef.value.focus()
+        }
+      }
+    } else {
+      if (previousActiveElement.value) {
+        previousActiveElement.value.focus()
+      }
+    }
+  }
+)
+
+const handleTab = (e: KeyboardEvent) => {
+  if (!props.modelValue || !modalRef.value) return
+
+  const focusable = modalRef.value.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  )
+  if (focusable.length === 0) return
+
+  const first = focusable[0] as HTMLElement
+  const last = focusable[focusable.length - 1] as HTMLElement
+
+  if (e.shiftKey) {
+    if (document.activeElement === first) {
+      e.preventDefault()
+      last.focus()
+    }
+  } else {
+    if (document.activeElement === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
 }
 
 // Close on escape
 const onKeydown = (e: KeyboardEvent) => {
   if (e.key === 'Escape' && props.modelValue) {
     close()
+  } else if (e.key === 'Tab') {
+    handleTab(e)
   }
 }
 
@@ -50,7 +105,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
       >
         <!-- Backdrop -->
         <div
-          class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity backdrop-blur-sm dark:bg-dark-900/80"
+          class="fixed inset-0 bg-gray-900/60 transition-opacity backdrop-blur-md"
           @click="close"
         ></div>
 
@@ -68,7 +123,9 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
             >
               <div
                 v-if="modelValue"
-                class="relative transform rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 w-full dark:bg-dark-800 dark:border dark:border-dark-700 flex flex-col max-h-[90vh]"
+                ref="modalRef"
+                tabindex="-1"
+                class="relative transform rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full dark:bg-dark-800 dark:border dark:border-white/10 flex flex-col max-h-[90vh] outline-none"
                 :class="{
                   'max-w-sm': size === 'sm',
                   'max-w-md': size === 'md',
@@ -79,7 +136,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 <!-- Header -->
                 <div
                   v-if="title"
-                  class="bg-white px-4 py-3 sm:px-6 flex justify-between items-center border-b border-gray-100 dark:bg-dark-800 dark:border-dark-700 rounded-t-lg shrink-0"
+                  class="bg-white px-4 py-4 sm:px-6 flex justify-between items-center border-b border-gray-100 dark:bg-dark-800 dark:border-white/10 rounded-t-2xl shrink-0"
                 >
                   <h3
                     id="modal-title"
@@ -141,7 +198,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 <!-- Footer -->
                 <div
                   v-if="$slots.footer"
-                  class="bg-gray-50 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 dark:bg-dark-900/50 border-t border-gray-100 dark:border-dark-700 rounded-b-lg shrink-0"
+                  class="bg-gray-50/80 px-4 py-4 sm:flex sm:flex-row-reverse sm:px-6 dark:bg-dark-900/50 border-t border-gray-100 dark:border-white/10 rounded-b-2xl shrink-0"
                 >
                   <slot name="footer" />
                 </div>

@@ -3,12 +3,12 @@
     class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 relative overflow-hidden transition-colors duration-300"
   >
     <!-- Decorative background elements -->
-    <div class="absolute inset-0 z-0 pointer-events-none">
+    <div class="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
       <div
-        class="absolute top-0 left-1/4 w-96 h-96 bg-primary-200 dark:bg-primary-900/20 rounded-full blur-3xl opacity-30 animate-blob"
+        class="absolute top-0 left-1/4 w-96 h-96 bg-primary-200 dark:bg-primary-900/20 rounded-full blur-3xl opacity-30 animate-blob motion-reduce:animate-none"
       ></div>
       <div
-        class="absolute bottom-0 right-1/4 w-96 h-96 bg-primary/20 dark:bg-primary/10 rounded-full blur-3xl opacity-30 animate-blob animation-delay-2000"
+        class="absolute bottom-0 right-1/4 w-96 h-96 bg-primary/20 dark:bg-primary/10 rounded-full blur-3xl opacity-30 animate-blob animation-delay-2000 motion-reduce:animate-none"
       ></div>
     </div>
 

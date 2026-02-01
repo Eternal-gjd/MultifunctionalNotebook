@@ -14,7 +14,7 @@
       <div
         v-for="toast in toasts"
         :key="toast.id"
-        class="pointer-events-auto relative flex items-center justify-between overflow-hidden rounded-xl shadow-2xl backdrop-blur-sm pr-10 min-h-[60px]"
+        class="pointer-events-auto relative flex items-center justify-between overflow-hidden rounded-xl shadow-lg ring-1 ring-black/5 dark:ring-white/10 backdrop-blur-md pr-10 min-h-[60px]"
         :class="[
           toast.type === 'success'
             ? 'bg-green-600 dark:bg-green-700 text-white'

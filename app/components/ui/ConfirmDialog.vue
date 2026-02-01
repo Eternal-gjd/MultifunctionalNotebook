@@ -19,9 +19,9 @@ watch(
 )
 
 // Map variant to button variant
-const getButtonVariant = (variant?: 'danger' | 'warning' | 'info'): 'danger' | 'secondary' => {
-  if (variant === 'danger') return 'danger'
-  return 'secondary'
+const getButtonVariant = (variant?: 'danger' | 'warning' | 'info'): 'destructive' | 'default' => {
+  if (variant === 'danger') return 'destructive'
+  return 'default'
 }
 
 // Handle modal close (backdrop/ESC)

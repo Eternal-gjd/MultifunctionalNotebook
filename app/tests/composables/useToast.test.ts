@@ -1,4 +1,6 @@
 import { Window } from 'happy-dom'
+
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 const window = new Window()
 Object.assign(globalThis, {
   window,
@@ -10,8 +12,6 @@ Object.assign(globalThis, {
   SVGElement: (window as any).SVGElement || window.Element
 })
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-
 describe('composables/useToast', () => {
   beforeEach(async () => {
     const { useToast } = await import('~/composables/useToast')
@@ -19,8 +19,7 @@ describe('composables/useToast', () => {
     toast.toasts.value = []
   })
 
-  afterEach(() => {
-  })
+  afterEach(() => {})
 
   it('adds and removes toast', async () => {
     const { useToast } = await import('~/composables/useToast')

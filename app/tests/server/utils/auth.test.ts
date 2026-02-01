@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
+
 const mockGetServerSession = vi.fn()
 vi.mock('#auth', () => ({ getServerSession: mockGetServerSession }))
-
-import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
 

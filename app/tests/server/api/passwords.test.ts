@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
+
 const mockUser = {
   findById: vi.fn(),
   findByIdAndUpdate: vi.fn()
@@ -50,8 +52,6 @@ const bcryptMocks = {
 vi.mock('bcryptjs', () => ({
   default: bcryptMocks
 }))
-
-import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
 

@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
+
 const mockTransaction = {
   find: vi.fn(),
   create: vi.fn(),
@@ -50,8 +52,6 @@ vi.mock('~/server/utils/auth', () => ({
   requireAuth: mockRequireAuth,
   requireAdmin: vi.fn()
 }))
-
-import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
 

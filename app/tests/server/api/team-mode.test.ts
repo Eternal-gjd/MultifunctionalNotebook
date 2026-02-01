@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
+import mongoose from 'mongoose'
+
 // Valid 24-char hex strings for ObjectIds
 const USER1_ID = '65a6f6f6f6f6f6f6f6f6f6f1'
 const USER2_ID = '65a6f6f6f6f6f6f6f6f6f6f2'
@@ -35,9 +38,6 @@ vi.mock('~/server/utils/auth', () => ({
   requireAuth: mocks.requireAuth,
   requireAdmin: vi.fn()
 }))
-
-import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
-import mongoose from 'mongoose'
 
 installNitroTestGlobals()
 
@@ -78,19 +78,23 @@ describe('API Team Mode Queries', () => {
           { _id: new mongoose.Types.ObjectId(USER2_ID), name: 'User 2' }
         ])
       })
-      mocks.Todo.find.mockReturnValue(chainQuery([
-        { _id: 't1', title: 'User 1 Task', userId: USER1_ID },
-        { _id: 't2', title: 'User 2 Task', userId: USER2_ID }
-      ]))
+      mocks.Todo.find.mockReturnValue(
+        chainQuery([
+          { _id: 't1', title: 'User 1 Task', userId: USER1_ID },
+          { _id: 't2', title: 'User 2 Task', userId: USER2_ID }
+        ])
+      )
       mocks.Todo.distinct.mockResolvedValue(['Work'])
 
       const { default: handler } = await import('~/server/api/todos/index.get')
       const event = createMockEvent(undefined, {}, { teamMode: 'true' })
       const result = await handler(event)
 
-      expect(mocks.Todo.find).toHaveBeenCalledWith(expect.objectContaining({
-        userId: { $in: [USER1_ID, USER2_ID] }
-      }))
+      expect(mocks.Todo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: { $in: [USER1_ID, USER2_ID] }
+        })
+      )
       expect(result.todos).toHaveLength(2)
       expect(result.todos[0]).toMatchObject({ ownerName: 'User 1', ownerId: USER1_ID })
       expect(result.todos[1]).toMatchObject({ ownerName: 'User 2', ownerId: USER2_ID })
@@ -103,18 +107,20 @@ describe('API Team Mode Queries', () => {
           modulePermissions: [] // No todos permission
         })
       })
-      mocks.Todo.find.mockReturnValue(chainQuery([
-        { _id: 't1', title: 'User 1 Task', userId: USER1_ID }
-      ]))
+      mocks.Todo.find.mockReturnValue(
+        chainQuery([{ _id: 't1', title: 'User 1 Task', userId: USER1_ID }])
+      )
       mocks.Todo.distinct.mockResolvedValue(['Work'])
 
       const { default: handler } = await import('~/server/api/todos/index.get')
       const event = createMockEvent(undefined, {}, { teamMode: 'true' })
       const result = await handler(event)
 
-      expect(mocks.Todo.find).toHaveBeenCalledWith(expect.objectContaining({
-        userId: USER1_ID
-      }))
+      expect(mocks.Todo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: USER1_ID
+        })
+      )
       expect(result.todos).toHaveLength(1)
     })
 
@@ -122,18 +128,20 @@ describe('API Team Mode Queries', () => {
       mocks.Team.findOne.mockReturnValue({
         lean: vi.fn().mockResolvedValue(null)
       })
-      mocks.Todo.find.mockReturnValue(chainQuery([
-        { _id: 't1', title: 'User 1 Task', userId: USER1_ID }
-      ]))
+      mocks.Todo.find.mockReturnValue(
+        chainQuery([{ _id: 't1', title: 'User 1 Task', userId: USER1_ID }])
+      )
       mocks.Todo.distinct.mockResolvedValue(['Work'])
 
       const { default: handler } = await import('~/server/api/todos/index.get')
       const event = createMockEvent(undefined, {}, { teamMode: 'true' })
       const result = await handler(event)
 
-      expect(mocks.Todo.find).toHaveBeenCalledWith(expect.objectContaining({
-        userId: USER1_ID
-      }))
+      expect(mocks.Todo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: USER1_ID
+        })
+      )
       expect(result.todos).toHaveLength(1)
     })
   })
@@ -152,10 +160,12 @@ describe('API Team Mode Queries', () => {
           { _id: new mongoose.Types.ObjectId(USER2_ID), name: 'User 2' }
         ])
       })
-      mocks.Transaction.find.mockReturnValue(chainQuery([
-        { _id: 'f1', amount: 100, userId: USER1_ID, type: 'income' },
-        { _id: 'f2', amount: 50, userId: USER2_ID, type: 'expense' }
-      ]))
+      mocks.Transaction.find.mockReturnValue(
+        chainQuery([
+          { _id: 'f1', amount: 100, userId: USER1_ID, type: 'income' },
+          { _id: 'f2', amount: 50, userId: USER2_ID, type: 'expense' }
+        ])
+      )
       mocks.Transaction.countDocuments.mockResolvedValue(2)
       mocks.Transaction.aggregate.mockResolvedValue([
         { _id: 'income', total: 100 },
@@ -166,9 +176,11 @@ describe('API Team Mode Queries', () => {
       const event = createMockEvent(undefined, {}, { teamMode: 'true' })
       const result = await handler(event)
 
-      expect(mocks.Transaction.find).toHaveBeenCalledWith(expect.objectContaining({
-        userId: { $in: [USER1_ID, USER2_ID] }
-      }))
+      expect(mocks.Transaction.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: { $in: [USER1_ID, USER2_ID] }
+        })
+      )
       expect(result.transactions).toHaveLength(2)
       expect(result.transactions[1]).toMatchObject({ ownerName: 'User 2', ownerId: USER2_ID })
       expect(result.stats.balance).toBe(50)
@@ -189,19 +201,23 @@ describe('API Team Mode Queries', () => {
           { _id: new mongoose.Types.ObjectId(USER2_ID), name: 'User 2' }
         ])
       })
-      mocks.Note.find.mockReturnValue(chainQuery([
-        { _id: 'n1', title: 'Note 1', userId: USER1_ID },
-        { _id: 'n2', title: 'Note 2', userId: USER2_ID }
-      ]))
+      mocks.Note.find.mockReturnValue(
+        chainQuery([
+          { _id: 'n1', title: 'Note 1', userId: USER1_ID },
+          { _id: 'n2', title: 'Note 2', userId: USER2_ID }
+        ])
+      )
       mocks.Note.distinct.mockResolvedValue(['Study'])
 
       const { default: handler } = await import('~/server/api/notes/index.get')
       const event = createMockEvent(undefined, {}, { teamMode: 'true' })
       const result = await handler(event)
 
-      expect(mocks.Note.find).toHaveBeenCalledWith(expect.objectContaining({
-        userId: { $in: [USER1_ID, USER2_ID] }
-      }))
+      expect(mocks.Note.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: { $in: [USER1_ID, USER2_ID] }
+        })
+      )
       expect(result.notes).toHaveLength(2)
       expect(result.notes[1]).toMatchObject({ ownerName: 'User 2', ownerId: USER2_ID })
     })
@@ -214,9 +230,9 @@ describe('API Team Mode Queries', () => {
         select: vi.fn().mockResolvedValue({ vaultUnlockedAt: new Date() })
       })
 
-      mocks.Password.find.mockReturnValue(chainQuery([
-        { _id: 'p1', encryptedData: 'data', userId: USER1_ID }
-      ]))
+      mocks.Password.find.mockReturnValue(
+        chainQuery([{ _id: 'p1', encryptedData: 'data', userId: USER1_ID }])
+      )
       mocks.Password.distinct.mockResolvedValue(['Web'])
 
       const { default: handler } = await import('~/server/api/passwords/index.get')
@@ -224,9 +240,11 @@ describe('API Team Mode Queries', () => {
       const result = await handler(event)
 
       // Password handler should NOT check for team
-      expect(mocks.Password.find).toHaveBeenCalledWith(expect.objectContaining({
-        userId: USER1_ID
-      }))
+      expect(mocks.Password.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: USER1_ID
+        })
+      )
       expect(result.passwords).toHaveLength(1)
     })
   })
@@ -245,19 +263,23 @@ describe('API Team Mode Queries', () => {
           { _id: new mongoose.Types.ObjectId(USER2_ID), name: 'User 2' }
         ])
       })
-      mocks.Bookmark.find.mockReturnValue(chainQuery([
-        { _id: 'b1', title: 'B1', userId: USER1_ID },
-        { _id: 'b2', title: 'B2', userId: USER2_ID }
-      ]))
+      mocks.Bookmark.find.mockReturnValue(
+        chainQuery([
+          { _id: 'b1', title: 'B1', userId: USER1_ID },
+          { _id: 'b2', title: 'B2', userId: USER2_ID }
+        ])
+      )
       mocks.Bookmark.distinct.mockResolvedValue([])
 
       const { default: handler } = await import('~/server/api/bookmarks/index.get')
       const event = createMockEvent(undefined, {}, { teamMode: 'true' })
       const result = await handler(event)
 
-      expect(mocks.Bookmark.find).toHaveBeenCalledWith(expect.objectContaining({
-        userId: { $in: [USER1_ID, USER2_ID] }
-      }))
+      expect(mocks.Bookmark.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: { $in: [USER1_ID, USER2_ID] }
+        })
+      )
       expect(result.bookmarks).toHaveLength(2)
     })
 
@@ -274,19 +296,23 @@ describe('API Team Mode Queries', () => {
           { _id: new mongoose.Types.ObjectId(USER2_ID), name: 'User 2' }
         ])
       })
-      mocks.Snippet.find.mockReturnValue(chainQuery([
-        { _id: 's1', title: 'S1', userId: USER1_ID },
-        { _id: 's2', title: 'S2', userId: USER2_ID }
-      ]))
+      mocks.Snippet.find.mockReturnValue(
+        chainQuery([
+          { _id: 's1', title: 'S1', userId: USER1_ID },
+          { _id: 's2', title: 'S2', userId: USER2_ID }
+        ])
+      )
       mocks.Snippet.distinct.mockResolvedValue([])
 
       const { default: handler } = await import('~/server/api/snippets/index.get')
       const event = createMockEvent(undefined, {}, { teamMode: 'true' })
       const result = await handler(event)
 
-      expect(mocks.Snippet.find).toHaveBeenCalledWith(expect.objectContaining({
-        userId: { $in: [USER1_ID, USER2_ID] }
-      }))
+      expect(mocks.Snippet.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: { $in: [USER1_ID, USER2_ID] }
+        })
+      )
       expect(result.snippets).toHaveLength(2)
     })
   })

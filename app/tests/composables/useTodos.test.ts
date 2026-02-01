@@ -1,4 +1,8 @@
 import { Window } from 'happy-dom'
+
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { useTodos } from '~/composables/useTodos'
+import { createMockFetch } from '../utils/testHelpers'
 const window = new Window()
 Object.assign(globalThis, {
   window,
@@ -10,10 +14,6 @@ Object.assign(globalThis, {
   SVGElement: (window as any).SVGElement || window.Element
 })
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { useTodos } from '~/composables/useTodos'
-import { createMockFetch } from '../utils/testHelpers'
-
 // Mock $fetch
 const fetchMock = createMockFetch()
 global.$fetch = fetchMock as any
@@ -23,8 +23,7 @@ describe('useTodos', () => {
     vi.clearAllMocks()
   })
 
-  afterEach(() => {
-  })
+  afterEach(() => {})
 
   it('fetchTodos builds query and updates state', async () => {
     const mockData = {

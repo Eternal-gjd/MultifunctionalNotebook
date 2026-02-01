@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
+import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
+
 const mockRequireAdmin = vi
   .fn()
   .mockResolvedValue({ id: 'admin1', email: 'admin@test.com', role: 'admin', name: 'Admin' })
@@ -26,7 +28,9 @@ const mockSystemConfig = {
 
 vi.mock('~/server/utils/auth', () => ({
   requireAdmin: mockRequireAdmin,
-  requireAuth: vi.fn().mockResolvedValue({ id: 'admin1', email: 'admin@test.com', role: 'admin', name: 'Admin' })
+  requireAuth: vi
+    .fn()
+    .mockResolvedValue({ id: 'admin1', email: 'admin@test.com', role: 'admin', name: 'Admin' })
 }))
 vi.mock('~/server/utils/auditLog', () => ({ logAction: mockLogAction }))
 vi.mock('~/server/models', () => ({
@@ -45,8 +49,6 @@ vi.mock('~/server/models', () => ({
 }))
 vi.mock('~/server/models/SystemConfig', () => ({ SystemConfig: mockSystemConfig }))
 vi.mock('~/server/models/AuditLog', () => ({ AuditLog: mockAuditLog }))
-
-import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
 

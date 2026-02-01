@@ -1,4 +1,8 @@
 import { Window } from 'happy-dom'
+
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { useFinance } from '~/composables/useFinance'
+import { createMockFetch } from '../utils/testHelpers'
 const window = new Window()
 Object.assign(globalThis, {
   window,
@@ -9,10 +13,6 @@ Object.assign(globalThis, {
   HTMLElement: window.HTMLElement,
   SVGElement: (window as any).SVGElement || window.Element
 })
-
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { useFinance } from '~/composables/useFinance'
-import { createMockFetch } from '../utils/testHelpers'
 
 // Mock $fetch
 const fetchMock = createMockFetch()

@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-const mockTodo = (globalThis as any).mockTodo = {
+import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
+
+const mockTodo = ((globalThis as any).mockTodo = {
   find: vi.fn(),
   distinct: vi.fn(),
   create: vi.fn(),
@@ -8,11 +10,11 @@ const mockTodo = (globalThis as any).mockTodo = {
   findOneAndDelete: vi.fn(),
   deleteMany: vi.fn(),
   updateMany: vi.fn()
-}
+})
 
-const mockRequireAuth = (globalThis as any).mockRequireAuth = vi
+const mockRequireAuth = ((globalThis as any).mockRequireAuth = vi
   .fn()
-  .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' })
+  .mockResolvedValue({ id: 'user1', email: 'test@test.com', role: 'user', name: 'Test' }))
 
 vi.mock('~/server/models', () => ({
   Todo: (globalThis as any).mockTodo,
@@ -32,8 +34,6 @@ vi.mock('~/server/utils/auth', () => ({
   requireAuth: (globalThis as any).mockRequireAuth,
   requireAdmin: (globalThis as any).mockRequireAdmin || vi.fn()
 }))
-
-import { installNitroTestGlobals, createMockEvent } from '../../utils/testHelpers'
 
 installNitroTestGlobals()
 

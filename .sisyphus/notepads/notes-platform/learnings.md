@@ -12,3 +12,10 @@
 
 ## Chart.js Customization
 - **Tooltip Customization**: To display extra data in Chart.js tooltips (like transaction count), extend the props to include the extra field, then use `options.plugins.tooltip.callbacks.label` to format the string. Access the original data object using `props.data[context.dataIndex]`.
+
+## UI Design Patterns
+- **Glassmorphism Auth Pages**:
+  - Used `fixed inset-0` with `bg-gradient-to-br` to override layout background without modifying layout file.
+  - Card style: `backdrop-blur-xl bg-white/10 border border-white/20 shadow-2xl`.
+  - Inputs: `bg-white/10 border-white/10 focus:bg-white/20`.
+  - Used `ClientOnly` for theme toggles to avoid hydration mismatch.

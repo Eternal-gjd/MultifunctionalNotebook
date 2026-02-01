@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { Transaction, Team } from '~/server/models'
+import { Transaction, Team, User } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
 
 // 获取财务统计数据
@@ -10,10 +10,13 @@ export default defineEventHandler(async (event) => {
   // Convert string user.id to ObjectId for aggregation pipelines
   const userObjectId = new mongoose.Types.ObjectId(user.id)
 
-  const { year, month, startDate, endDate, teamMode, filterByUserId } = query
+  const { year, month, startDate, endDate, teamMode, filterByUserId, groupByMember } = query
 
   // 处理团队模式：获取要统计的用户ID列表
   let userMatch: any = userObjectId
+  let memberInfoMap: Map<string, { name: string; email: string }> = new Map()
+  let isTeamMode = false
+
   if (teamMode === 'true') {
     const team = await (Team as any)
       .findOne({
@@ -22,7 +25,17 @@ export default defineEventHandler(async (event) => {
       .lean()
 
     if (team && team.modulePermissions.includes('finance')) {
+      isTeamMode = true
       const memberIds = team.members.map((m: any) => m.userId.toString())
+
+      // 获取成员信息（用于按成员分组时显示名称）
+      if (groupByMember === 'true') {
+        const memberObjectIds = memberIds.map((id: string) => new mongoose.Types.ObjectId(id))
+        const users = await (User as any).find({ _id: { $in: memberObjectIds } }).lean()
+        users.forEach((u: any) => {
+          memberInfoMap.set(u._id.toString(), { name: u.name || u.email, email: u.email })
+        })
+      }
 
       // 支持按特定成员筛选
       if (filterByUserId) {
@@ -169,6 +182,119 @@ export default defineEventHandler(async (event) => {
     }
   })
 
+  // 按成员分组的统计数据（仅团队模式下可用）
+  let memberStats: any = null
+  let memberTrend: any = null
+
+  if (isTeamMode && groupByMember === 'true') {
+    // 按成员统计收支（用于饼图）
+    const memberPeriodStats = await Transaction.aggregate([
+      {
+        $match: {
+          userId: userMatch,
+          isTemplate: false,
+          date: { $gte: startPeriod, $lte: endPeriod }
+        }
+      },
+      {
+        $group: {
+          _id: { userId: '$userId', type: '$type' },
+          total: { $sum: '$amount' },
+          count: { $sum: 1 }
+        }
+      },
+      {
+        $sort: { total: -1 }
+      }
+    ])
+
+    // 处理成员统计数据
+    const incomeByMember = memberPeriodStats
+      .filter((s) => s._id.type === 'income')
+      .map((s) => {
+        const memberId = s._id.userId.toString()
+        const memberInfo = memberInfoMap.get(memberId) || { name: '未知用户', email: '' }
+        return {
+          memberId,
+          memberName: memberInfo.name,
+          total: s.total,
+          count: s.count
+        }
+      })
+
+    const expenseByMember = memberPeriodStats
+      .filter((s) => s._id.type === 'expense')
+      .map((s) => {
+        const memberId = s._id.userId.toString()
+        const memberInfo = memberInfoMap.get(memberId) || { name: '未知用户', email: '' }
+        return {
+          memberId,
+          memberName: memberInfo.name,
+          total: s.total,
+          count: s.count
+        }
+      })
+
+    memberStats = {
+      income: incomeByMember,
+      expense: expenseByMember
+    }
+
+    // 按成员的月度趋势（用于趋势图）
+    const memberMonthlyTrend = await Transaction.aggregate([
+      {
+        $match: {
+          userId: userMatch,
+          isTemplate: false,
+          date: { $gte: startOfYear, $lte: endOfYear }
+        }
+      },
+      {
+        $group: {
+          _id: {
+            userId: '$userId',
+            month: { $month: '$date' },
+            type: '$type'
+          },
+          total: { $sum: '$amount' }
+        }
+      },
+      {
+        $sort: { '_id.month': 1 }
+      }
+    ])
+
+    // 构建按成员的趋势数据
+    const memberTrendMap: Map<string, any[]> = new Map()
+
+    memberMonthlyTrend.forEach((item) => {
+      const memberId = item._id.userId.toString()
+      if (!memberTrendMap.has(memberId)) {
+        const memberInfo = memberInfoMap.get(memberId) || { name: '未知用户', email: '' }
+        memberTrendMap.set(memberId, Array.from({ length: 12 }, (_, i) => ({
+          month: i + 1,
+          income: 0,
+          expense: 0,
+          memberId,
+          memberName: memberInfo.name
+        })))
+      }
+      const trend = memberTrendMap.get(memberId)!
+      const monthIndex = item._id.month - 1
+      if (item._id.type === 'income') {
+        trend[monthIndex].income = item.total
+      } else {
+        trend[monthIndex].expense = item.total
+      }
+    })
+
+    memberTrend = Array.from(memberTrendMap.entries()).map(([memberId, data]) => ({
+      memberId,
+      memberName: memberInfoMap.get(memberId)?.name || '未知用户',
+      data
+    }))
+  }
+
   return {
     year: currentYear,
     month: currentMonth,
@@ -181,6 +307,9 @@ export default defineEventHandler(async (event) => {
       income: incomeCategories,
       expense: expenseCategories
     },
-    trend: trendData
+    trend: trendData,
+    // 按成员分组的数据（仅团队模式下返回）
+    memberStats,
+    memberTrend
   }
 })

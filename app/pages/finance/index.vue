@@ -335,13 +335,42 @@
     <!-- Charts Section -->
     <div class="grid gap-6 lg:grid-cols-7">
       <div class="lg:col-span-4 card bg-card rounded-xl border shadow-sm p-6">
-        <h3 class="font-semibold text-lg mb-4">年度收支趋势</h3>
-        <FinanceTrendChart :data="stats.trend" />
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold text-lg">
+            {{ groupByMember && teamMode ? '成员收支趋势' : '年度收支趋势' }}
+          </h3>
+          <div v-if="teamMode && groupByMember" class="flex items-center bg-muted p-1 rounded-lg">
+            <button
+              :class="`px-2 py-1 text-xs rounded-md transition-all ${trendDisplayType === 'income' ? 'bg-background shadow text-emerald-600 font-medium' : 'text-muted-foreground hover:text-foreground'}`"
+              @click="trendDisplayType = 'income'"
+            >
+              收入
+            </button>
+            <button
+              :class="`px-2 py-1 text-xs rounded-md transition-all ${trendDisplayType === 'expense' ? 'bg-background shadow text-red-600 font-medium' : 'text-muted-foreground hover:text-foreground'}`"
+              @click="trendDisplayType = 'expense'"
+            >
+              支出
+            </button>
+            <button
+              :class="`px-2 py-1 text-xs rounded-md transition-all ${trendDisplayType === 'balance' ? 'bg-background shadow text-primary font-medium' : 'text-muted-foreground hover:text-foreground'}`"
+              @click="trendDisplayType = 'balance'"
+            >
+              结余
+            </button>
+          </div>
+        </div>
+        <FinanceTrendChart
+          :data="stats.trend"
+          :member-data="stats.memberTrend"
+          :group-by-member="groupByMember && teamMode"
+          :display-type="trendDisplayType"
+        />
       </div>
       <div class="lg:col-span-3 card bg-card rounded-xl border shadow-sm p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-semibold text-lg">
-            {{ categoryChartType === 'income' ? '收入' : '支出' }}分类占比
+            {{ groupByMember && teamMode ? '成员' : '' }}{{ categoryChartType === 'income' ? '收入' : '支出' }}{{ groupByMember && teamMode ? '占比' : '分类占比' }}
           </h3>
           <div class="flex items-center bg-muted p-1 rounded-lg">
             <button
@@ -358,8 +387,39 @@
             </button>
           </div>
         </div>
-        <FinanceCategoryChart :data="currentCategoryData" />
+        <FinanceCategoryChart
+          :data="currentCategoryData"
+          :member-data="currentMemberCategoryData"
+          :group-by-member="groupByMember && teamMode"
+        />
       </div>
+    </div>
+
+    <!-- 图表按成员分组切换（仅团队模式下显示） -->
+    <div v-if="teamMode" class="flex justify-center -mt-4 mb-2">
+      <button
+        class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm transition-colors"
+        :class="groupByMember ? 'bg-primary text-primary-foreground border-primary' : 'bg-card hover:bg-muted border-border'"
+        @click="toggleGroupByMember"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        {{ groupByMember ? '按成员统计中' : '按成员统计' }}
+      </button>
     </div>
 
     <!-- Transactions List -->
@@ -420,6 +480,46 @@
           @delete="handleDelete"
         />
       </div>
+      <!-- 分页 -->
+      <div
+        v-if="pagination.totalPages > 1"
+        class="p-4 border-t flex flex-col sm:flex-row items-center justify-between gap-3"
+      >
+        <p class="text-sm text-muted-foreground">
+          共 {{ pagination.total }} 条，第 {{ pagination.page }}/{{ pagination.totalPages }} 页
+        </p>
+        <div class="flex items-center gap-2">
+          <button
+            :disabled="pagination.page <= 1"
+            class="px-3 py-1.5 text-sm rounded-md border hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            @click="goToPage(pagination.page - 1)"
+          >
+            上一页
+          </button>
+          <div class="flex items-center gap-1">
+            <button
+              v-for="p in visiblePages"
+              :key="p"
+              :class="[
+                'w-8 h-8 text-sm rounded-md transition-colors',
+                p === pagination.page
+                  ? 'bg-primary text-primary-foreground'
+                  : 'hover:bg-muted'
+              ]"
+              @click="goToPage(p)"
+            >
+              {{ p }}
+            </button>
+          </div>
+          <button
+            :disabled="pagination.page >= pagination.totalPages"
+            class="px-3 py-1.5 text-sm rounded-md border hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            @click="goToPage(pagination.page + 1)"
+          >
+            下一页
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Modals -->
@@ -479,6 +579,37 @@ const searchQuery = ref('')
 const customStartDate = ref('')
 const customEndDate = ref('')
 
+// 图表按成员分组显示模式
+const groupByMember = ref(false)
+
+// 分页状态
+const pagination = ref({
+  page: 1,
+  limit: 10,
+  total: 0,
+  totalPages: 0
+})
+
+// 计算可见的页码按钮（最多显示5个）
+const visiblePages = computed(() => {
+  const total = pagination.value.totalPages
+  const current = pagination.value.page
+  const maxVisible = 5
+
+  if (total <= maxVisible) {
+    return Array.from({ length: total }, (_, i) => i + 1)
+  }
+
+  let start = Math.max(1, current - Math.floor(maxVisible / 2))
+  const end = Math.min(total, start + maxVisible - 1)
+
+  if (end - start + 1 < maxVisible) {
+    start = Math.max(1, end - maxVisible + 1)
+  }
+
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i)
+})
+
 const isCustomRange = computed(() => customStartDate.value !== '' && customEndDate.value !== '')
 const isFullYear = computed(() => selectedMonth.value === null && !isCustomRange.value)
 const incomeLabel = computed(() => {
@@ -498,7 +629,9 @@ const transactions = ref<any[]>([])
 const stats = ref<any>({
   monthly: { income: 0, expense: 0, balance: 0 },
   trend: [],
-  categories: { income: [], expense: [] }
+  categories: { income: [], expense: [] },
+  memberStats: null,
+  memberTrend: null
 })
 
 const currentCategoryData = computed(() => {
@@ -506,6 +639,17 @@ const currentCategoryData = computed(() => {
     ? stats.value.categories.income
     : stats.value.categories.expense
 })
+
+// 按成员分组的分类数据
+const currentMemberCategoryData = computed(() => {
+  if (!stats.value.memberStats) return []
+  return categoryChartType.value === 'income'
+    ? stats.value.memberStats.income
+    : stats.value.memberStats.expense
+})
+
+// 趋势图显示类型（按成员模式下使用）
+const trendDisplayType = ref<'income' | 'expense' | 'balance'>('expense')
 
 const filteredTransactions = computed(() => {
   let result = transactions.value
@@ -556,6 +700,7 @@ const endDate = computed(() => {
 
 function handleDateRangeChange() {
   if (customStartDate.value && customEndDate.value) {
+    resetPagination()
     fetchData()
   }
 }
@@ -563,6 +708,7 @@ function handleDateRangeChange() {
 function clearDateRange() {
   customStartDate.value = ''
   customEndDate.value = ''
+  resetPagination()
   fetchData()
 }
 
@@ -577,7 +723,8 @@ async function fetchData() {
     const statsQuery: any = {
       year: currentYear.value,
       teamMode: teamMode.value ? 'true' : undefined,
-      filterByUserId: memberFilter
+      filterByUserId: memberFilter,
+      groupByMember: teamMode.value && groupByMember.value ? 'true' : undefined
     }
     // 只有选择了特定月份时才传 month 参数
     if (selectedMonth.value !== null) {
@@ -598,12 +745,19 @@ async function fetchData() {
       query: {
         startDate: startDate.value,
         endDate: endDate.value,
-        limit: 1000, // Get all for the range
+        page: pagination.value.page,
+        limit: pagination.value.limit,
         teamMode: teamMode.value ? 'true' : undefined,
         filterByUserId: memberFilter
       }
     })
-    transactions.value = (txData as any).transactions
+    const result = txData as any
+    transactions.value = result.transactions
+    // 更新分页信息
+    if (result.pagination) {
+      pagination.value.total = result.pagination.total
+      pagination.value.totalPages = result.pagination.totalPages
+    }
   } catch (e: any) {
     console.error('Failed to fetch data', e)
     // 如果是 403 错误且在筛选特定成员，重置筛选状态
@@ -626,12 +780,30 @@ watch(teamMode, async (newVal) => {
     // 团队模式开启，等待成员列表加载完成
     await fetchMyTeam()
   } else {
-    // 团队模式关闭，重置成员过滤状态
+    // 团队模式关闭，重置成员过滤状态和按成员分组状态
     memberSidebarOpen.value = false
     selectedMemberId.value = null
+    groupByMember.value = false
   }
   fetchData()
 })
+
+// 切换按成员分组显示
+function toggleGroupByMember() {
+  groupByMember.value = !groupByMember.value
+  fetchData()
+}
+
+// 分页相关函数
+function goToPage(page: number) {
+  if (page < 1 || page > pagination.value.totalPages) return
+  pagination.value.page = page
+  fetchData()
+}
+
+function resetPagination() {
+  pagination.value.page = 1
+}
 
 function changeMonth(delta: number) {
   // 如果当前是全年模式，点击左右箭头时切换到特定月份
@@ -654,6 +826,7 @@ function changeMonth(delta: number) {
   }
   customStartDate.value = ''
   customEndDate.value = ''
+  resetPagination()
   fetchData()
 }
 
@@ -662,6 +835,7 @@ function selectFullYear() {
   selectedMonth.value = null
   customStartDate.value = ''
   customEndDate.value = ''
+  resetPagination()
   fetchData()
 }
 
@@ -776,6 +950,7 @@ onMounted(() => {
 // 处理成员选择
 function handleMemberSelect(memberId: string | null) {
   selectedMemberId.value = memberId
+  resetPagination()
   fetchData()
 }
 </script>

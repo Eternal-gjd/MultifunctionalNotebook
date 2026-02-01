@@ -19,18 +19,34 @@ import { Doughnut } from 'vue-chartjs'
 
 ChartJS.register(ArcElement, Tooltip, Legend)
 
+// 普通模式数据（按分类）
+interface CategoryData {
+  category: string
+  total: number
+  count: number
+}
+
+// 按成员分组模式数据
+interface MemberData {
+  memberId: string
+  memberName: string
+  total: number
+  count: number
+}
+
 const props = defineProps<{
-  data: {
-    category: string
-    total: number
-    count: number
-  }[]
+  data: CategoryData[]
+  memberData?: MemberData[]
+  groupByMember?: boolean
 }>()
 
 const loaded = ref(false)
-const hasData = computed(
-  () => props.data && props.data.length > 0 && props.data.some((d) => d.total > 0)
-)
+const hasData = computed(() => {
+  if (props.groupByMember && props.memberData) {
+    return props.memberData.length > 0 && props.memberData.some((d) => d.total > 0)
+  }
+  return props.data && props.data.length > 0 && props.data.some((d) => d.total > 0)
+})
 
 // Generate colors
 const colors = [
@@ -49,6 +65,22 @@ const colors = [
 ]
 
 const chartData = computed(() => {
+  // 按成员分组模式
+  if (props.groupByMember && props.memberData && props.memberData.length > 0) {
+    return {
+      labels: props.memberData.map((d) => d.memberName),
+      datasets: [
+        {
+          backgroundColor: colors,
+          data: props.memberData.map((d) => d.total),
+          borderWidth: 0,
+          hoverOffset: 4
+        }
+      ]
+    }
+  }
+
+  // 普通模式（按分类）
   return {
     labels: props.data.map((d) => d.category),
     datasets: [
@@ -62,7 +94,7 @@ const chartData = computed(() => {
   }
 })
 
-const chartOptions = {
+const chartOptions = computed(() => ({
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
@@ -77,6 +109,10 @@ const chartOptions = {
       callbacks: {
         label: (context: any) => {
           const index = context.dataIndex
+          if (props.groupByMember && props.memberData) {
+            const item = props.memberData[index]
+            return `${item.memberName}: ¥${item.total.toFixed(2)} (${item.count}笔)`
+          }
           const item = props.data[index]
           return `${item.category}: ¥${item.total.toFixed(2)} (${item.count}笔)`
         }
@@ -84,7 +120,7 @@ const chartOptions = {
     }
   },
   cutout: '70%'
-}
+}))
 
 onMounted(() => {
   loaded.value = true

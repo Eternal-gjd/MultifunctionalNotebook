@@ -55,7 +55,15 @@
           </div>
 
           <div class="flex flex-col">
-            <span class="font-medium text-foreground">{{ t.category }}</span>
+            <div class="flex items-center gap-2">
+              <span class="font-medium text-foreground">{{ t.category }}</span>
+              <span
+                v-if="t.ownerName"
+                class="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded"
+              >
+                {{ t.ownerName }}
+              </span>
+            </div>
             <span class="text-sm text-muted-foreground line-clamp-1">{{
               t.description || t.account
             }}</span>
@@ -144,6 +152,7 @@ defineProps<{
     tags?: string[]
     amount: number
     date: string
+    ownerName?: string
   }>
   loading?: boolean
 }>()

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { Transaction } from '~/server/models'
+import { Transaction, Team } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
 
 // 获取财务统计数据
@@ -10,7 +10,43 @@ export default defineEventHandler(async (event) => {
   // Convert string user.id to ObjectId for aggregation pipelines
   const userObjectId = new mongoose.Types.ObjectId(user.id)
 
-  const { year, month, startDate, endDate } = query
+  const { year, month, startDate, endDate, teamMode, filterByUserId } = query
+
+  // 处理团队模式：获取要统计的用户ID列表
+  let userMatch: any = userObjectId
+  if (teamMode === 'true') {
+    const team = await (Team as any)
+      .findOne({
+        members: { $elemMatch: { userId: user.id } }
+      })
+      .lean()
+
+    if (team && team.modulePermissions.includes('finance')) {
+      const memberIds = team.members.map((m: any) => m.userId.toString())
+
+      // 支持按特定成员筛选
+      if (filterByUserId) {
+        // ObjectId 格式验证
+        if (!mongoose.Types.ObjectId.isValid(filterByUserId as string)) {
+          throw createError({
+            statusCode: 400,
+            message: '无效的用户 ID 格式'
+          })
+        }
+        // 安全验证: 确保 filterByUserId 是团队成员
+        if (!memberIds.includes(filterByUserId as string)) {
+          throw createError({
+            statusCode: 403,
+            message: '无权查看该用户的数据'
+          })
+        }
+        userMatch = new mongoose.Types.ObjectId(filterByUserId as string)
+      } else {
+        const memberObjectIds = memberIds.map((id: string) => new mongoose.Types.ObjectId(id))
+        userMatch = { $in: memberObjectIds }
+      }
+    }
+  }
 
   let currentYear: number
   let currentMonth: number
@@ -22,6 +58,12 @@ export default defineEventHandler(async (event) => {
     endPeriod = new Date(endDate as string)
     currentYear = startPeriod.getFullYear()
     currentMonth = startPeriod.getMonth() + 1
+  } else if (year && !month) {
+    // 只传了 year，没传 month：统计全年数据
+    currentYear = Number.parseInt(year as string)
+    currentMonth = 0 // 0 表示全年
+    startPeriod = new Date(currentYear, 0, 1)
+    endPeriod = new Date(currentYear, 11, 31, 23, 59, 59, 999)
   } else {
     currentYear = year ? Number.parseInt(year as string) : new Date().getFullYear()
     currentMonth = month ? Number.parseInt(month as string) : new Date().getMonth() + 1
@@ -34,7 +76,7 @@ export default defineEventHandler(async (event) => {
   const periodStats = await Transaction.aggregate([
     {
       $match: {
-        userId: userObjectId,
+        userId: userMatch,
         isTemplate: false,
         date: { $gte: startPeriod, $lte: endPeriod }
       }
@@ -52,7 +94,7 @@ export default defineEventHandler(async (event) => {
   const categoryStats = await Transaction.aggregate([
     {
       $match: {
-        userId: userObjectId,
+        userId: userMatch,
         isTemplate: false,
         date: { $gte: startPeriod, $lte: endPeriod }
       }
@@ -76,7 +118,7 @@ export default defineEventHandler(async (event) => {
   const monthlyTrend = await Transaction.aggregate([
     {
       $match: {
-        userId: userObjectId,
+        userId: userMatch,
         isTemplate: false,
         date: { $gte: startOfYear, $lte: endOfYear }
       }

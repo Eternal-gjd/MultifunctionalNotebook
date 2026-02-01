@@ -8,6 +8,7 @@ export default defineEventHandler(async (event) => {
   const userObjectId = new mongoose.Types.ObjectId(user.id)
   const query = getQuery(event)
   const teamMode = query.teamMode === 'true'
+  const filterByUserId = query.filterByUserId as string | undefined
 
   const {
     type,
@@ -34,12 +35,33 @@ export default defineEventHandler(async (event) => {
 
     if (team && team.modulePermissions.includes('finance')) {
       const memberIds = team.members.map((m: any) => m.userId.toString())
-      filter.userId = { $in: memberIds }
-
+      // 预先转换 ObjectId，避免重复转换
       const memberObjectIds = memberIds.map((id: string) => new mongoose.Types.ObjectId(id))
-      statsUserMatch = { $in: memberObjectIds }
 
-      // 批量查询用户信息
+      // 支持按特定成员筛选
+      if (filterByUserId) {
+        // ObjectId 格式验证
+        if (!mongoose.Types.ObjectId.isValid(filterByUserId)) {
+          throw createError({
+            statusCode: 400,
+            message: '无效的用户 ID 格式'
+          })
+        }
+        // 安全验证: 确保 filterByUserId 是团队成员
+        if (!memberIds.includes(filterByUserId)) {
+          throw createError({
+            statusCode: 403,
+            message: '无权查看该用户的数据'
+          })
+        }
+        filter.userId = filterByUserId
+        statsUserMatch = new mongoose.Types.ObjectId(filterByUserId)
+      } else {
+        filter.userId = { $in: memberIds }
+        statsUserMatch = { $in: memberObjectIds }
+      }
+
+      // 批量查询用户信息（复用 memberObjectIds）
       const users = await (User as any).find({ _id: { $in: memberObjectIds } }, 'name').lean()
 
       userMap = (users as any[]).reduce((acc: any, u: any) => {

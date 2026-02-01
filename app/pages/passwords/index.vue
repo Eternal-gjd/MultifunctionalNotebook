@@ -1,51 +1,78 @@
 <template>
-  <div class="max-w-6xl mx-auto">
+  <div class="max-w-6xl mx-auto px-4 py-8">
     <!-- Web Crypto API 不支持警告 -->
     <div
       v-if="!cryptoSupported"
-      class="mb-6 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4"
+      class="mb-8 bg-red-50/50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl p-6 shadow-sm backdrop-blur-sm"
     >
-      <div class="flex items-start gap-3">
-        <svg
-          class="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="12" y1="8" x2="12" y2="12"></line>
-          <line x1="12" y1="16" x2="12.01" y2="16"></line>
-        </svg>
+      <div class="flex items-start gap-4">
+        <div class="p-2 bg-red-100 dark:bg-red-900/30 rounded-lg">
+          <svg
+            class="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
         <div>
-          <h3 class="font-semibold text-red-800 dark:text-red-200">浏览器不支持加密功能</h3>
-          <p class="text-sm text-red-700 dark:text-red-300 mt-1">
+          <h3 class="font-bold text-lg text-red-800 dark:text-red-200">浏览器不支持加密功能</h3>
+          <p class="text-sm text-red-700 dark:text-red-300 mt-1 leading-relaxed">
             您的浏览器不支持 Web Crypto API，无法使用密码保险箱的加密功能。请使用现代浏览器（如
-            Chrome、Firefox、Safari、Edge）访问此页面。
+            Chrome、Firefox、Safari、Edge）访问此页面以确保安全。
           </p>
         </div>
       </div>
     </div>
 
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold">密码保险箱</h1>
-      <p class="text-gray-500 dark:text-gray-400 mt-1">安全存储和管理您的账号密码</p>
+    <div class="mb-8 flex items-center justify-between">
+      <div>
+        <h1
+          class="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent"
+        >
+          密码保险箱
+        </h1>
+        <p class="text-muted-foreground mt-1">安全存储和管理您的账号密码</p>
+      </div>
+      <div v-if="status?.isUnlocked" class="flex items-center gap-2">
+        <span
+          class="px-3 py-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 rounded-full text-xs font-medium flex items-center gap-1"
+        >
+          <svg
+            class="w-3 h-3"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          已解锁
+        </span>
+      </div>
     </div>
 
     <!-- 加载中 -->
     <div v-if="loading" class="flex justify-center py-12">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div
+        class="animate-spin rounded-full h-8 w-8 border-2 border-emerald-500 border-t-transparent"
+      ></div>
     </div>
 
     <!-- 设置主密码 -->
-    <div v-else-if="!status?.hasMasterPassword" class="max-w-md mx-auto">
-      <div class="card p-6">
-        <div class="text-center mb-6">
+    <div v-else-if="!status?.hasMasterPassword" class="max-w-md mx-auto mt-12 animate-fade-in">
+      <div class="card p-8 shadow-xl border-t-4 border-t-emerald-500">
+        <div class="text-center mb-8">
           <div
-            class="w-16 h-16 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4"
+            class="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner transform rotate-3"
           >
             <svg
-              class="w-8 h-8 text-primary"
+              class="w-10 h-10 text-emerald-600"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -54,38 +81,56 @@
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
             </svg>
           </div>
-          <h2 class="text-xl font-semibold">设置主密码</h2>
-          <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
-            首次使用需要设置主密码来保护您的数据
+          <h2 class="text-2xl font-bold">设置主密码</h2>
+          <p class="text-muted-foreground mt-2 text-sm">
+            首次使用需要设置主密码来保护您的数据，此密码不可恢复
           </p>
         </div>
 
-        <form class="space-y-4" @submit.prevent="setupMasterPassword">
-          <div>
-            <label class="label block mb-2">主密码</label>
-            <input
-              v-model="setupForm.masterPassword"
-              type="password"
-              class="input w-full"
-              placeholder="至少8位字符"
-              required
-              minlength="8"
-            />
+        <form class="space-y-6" @submit.prevent="setupMasterPassword">
+          <div class="space-y-4">
+            <div>
+              <label class="label block mb-2 font-medium">主密码</label>
+              <input
+                v-model="setupForm.masterPassword"
+                type="password"
+                class="input w-full focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                placeholder="至少8位字符"
+                required
+                minlength="8"
+              />
+            </div>
+            <div>
+              <label class="label block mb-2 font-medium">确认密码</label>
+              <input
+                v-model="setupForm.confirmPassword"
+                type="password"
+                class="input w-full focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                placeholder="再次输入主密码"
+                required
+              />
+            </div>
           </div>
-          <div>
-            <label class="label block mb-2">确认密码</label>
-            <input
-              v-model="setupForm.confirmPassword"
-              type="password"
-              class="input w-full"
-              placeholder="再次输入主密码"
-              required
-            />
+          <div
+            v-if="setupError"
+            class="text-red-500 text-sm bg-red-50 dark:bg-red-900/10 p-3 rounded-lg flex items-center gap-2"
+          >
+            <svg
+              class="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            {{ setupError }}
           </div>
-          <div v-if="setupError" class="text-red-500 text-sm">{{ setupError }}</div>
           <button
             type="submit"
-            class="btn-primary w-full"
+            class="btn-primary w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:shadow-lg hover:shadow-emerald-500/20 transition-all duration-300 py-2.5"
             :disabled="setupLoading || !cryptoSupported"
           >
             {{ setupLoading ? '设置中...' : '设置主密码' }}
@@ -95,14 +140,14 @@
     </div>
 
     <!-- 显示恢复码 -->
-    <div v-else-if="showRecoveryCode" class="max-w-md mx-auto">
-      <div class="card p-6">
-        <div class="text-center mb-6">
+    <div v-else-if="showRecoveryCode" class="max-w-md mx-auto mt-12 animate-fade-in">
+      <div class="card p-8 shadow-xl border-t-4 border-t-yellow-500">
+        <div class="text-center mb-8">
           <div
-            class="w-16 h-16 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex items-center justify-center mx-auto mb-4"
+            class="w-20 h-20 bg-yellow-100 dark:bg-yellow-900/30 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner transform -rotate-3"
           >
             <svg
-              class="w-8 h-8 text-yellow-600"
+              class="w-10 h-10 text-yellow-600"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -115,26 +160,42 @@
               <line x1="12" y1="17" x2="12.01" y2="17"></line>
             </svg>
           </div>
-          <h2 class="text-xl font-semibold text-yellow-600">保存您的恢复码</h2>
-          <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">此码仅显示一次，请妥善保存！</p>
-        </div>
-
-        <div class="bg-gray-100 dark:bg-gray-800 rounded-lg p-4 text-center mb-6">
-          <code class="text-2xl font-mono font-bold tracking-wider">{{ recoveryCode }}</code>
+          <h2 class="text-2xl font-bold text-yellow-700 dark:text-yellow-500">保存您的恢复码</h2>
+          <p class="text-muted-foreground mt-2 text-sm font-medium">此码仅显示一次，请妥善保存！</p>
         </div>
 
         <div
-          class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-6"
+          class="bg-muted/50 rounded-xl p-6 text-center mb-8 border border-border dashed border-2"
         >
-          <ul class="text-sm text-yellow-800 dark:text-yellow-200 space-y-1">
-            <li>• 如果忘记主密码，需要使用此恢复码重置</li>
-            <li>• 请将恢复码保存在安全的地方</li>
-            <li>• 关闭此页面后将无法再次查看</li>
+          <code class="text-2xl font-mono font-bold tracking-wider text-foreground select-all">{{
+            recoveryCode
+          }}</code>
+        </div>
+
+        <div
+          class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-8"
+        >
+          <ul class="text-sm text-yellow-800 dark:text-yellow-200 space-y-2">
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+              如果忘记主密码，需要使用此恢复码重置
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+              请将恢复码保存在安全的地方（如物理笔记本）
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+              关闭此页面后将无法再次查看
+            </li>
           </ul>
         </div>
 
-        <div class="flex gap-3">
-          <button class="btn-secondary flex-1" @click="copyRecoveryCode">
+        <div class="flex gap-4">
+          <button
+            class="btn-secondary flex-1 hover:bg-muted/80 transition-colors"
+            @click="copyRecoveryCode"
+          >
             <svg
               class="w-4 h-4 mr-2"
               viewBox="0 0 24 24"
@@ -147,20 +208,25 @@
             </svg>
             复制
           </button>
-          <button class="btn-primary flex-1" @click="confirmRecoveryCode">我已保存</button>
+          <button
+            class="btn-primary flex-1 bg-yellow-600 hover:bg-yellow-700 text-white border-none"
+            @click="confirmRecoveryCode"
+          >
+            我已保存
+          </button>
         </div>
       </div>
     </div>
 
     <!-- 解锁界面 -->
-    <div v-else-if="!status?.isUnlocked" class="max-w-md mx-auto">
-      <div class="card p-6">
-        <div class="text-center mb-6">
+    <div v-else-if="!status?.isUnlocked" class="max-w-md mx-auto mt-12 animate-fade-in">
+      <div class="card p-8 shadow-xl border-t-4 border-t-gray-500 dark:border-t-gray-400">
+        <div class="text-center mb-8">
           <div
-            class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4"
+            class="w-20 h-20 bg-gray-100 dark:bg-gray-800 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner"
           >
             <svg
-              class="w-8 h-8 text-gray-600 dark:text-gray-400"
+              class="w-10 h-10 text-gray-600 dark:text-gray-400"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -170,34 +236,39 @@
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
           </div>
-          <h2 class="text-xl font-semibold">解锁密码保险箱</h2>
-          <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">输入主密码以访问您的密码</p>
+          <h2 class="text-2xl font-bold">解锁密码保险箱</h2>
+          <p class="text-muted-foreground mt-2 text-sm">输入主密码以访问您的密码</p>
         </div>
 
-        <form class="space-y-4" @submit.prevent="unlockVault">
+        <form class="space-y-6" @submit.prevent="unlockVault">
           <div>
-            <label class="label block mb-2">主密码</label>
+            <label class="label block mb-2 font-medium">主密码</label>
             <input
               v-model="unlockPassword"
               type="password"
-              class="input w-full"
+              class="input w-full focus:ring-gray-500/20 focus:border-gray-500 transition-all text-lg tracking-widest"
               placeholder="输入主密码"
               required
               autofocus
             />
           </div>
-          <div v-if="unlockError" class="text-red-500 text-sm">{{ unlockError }}</div>
+          <div
+            v-if="unlockError"
+            class="text-red-500 text-sm bg-red-50 dark:bg-red-900/10 p-3 rounded-lg text-center"
+          >
+            {{ unlockError }}
+          </div>
           <button
             type="submit"
-            class="btn-primary w-full"
+            class="btn-primary w-full py-2.5 shadow-lg hover:shadow-gray-500/20 transition-all duration-300"
             :disabled="unlockLoading || !cryptoSupported"
           >
             {{ unlockLoading ? '解锁中...' : '解锁' }}
           </button>
-          <div class="text-center">
+          <div class="text-center pt-2">
             <button
               type="button"
-              class="text-sm text-primary hover:underline"
+              class="text-sm text-primary hover:underline hover:text-primary/80 transition-colors"
               @click="showResetModal = true"
             >
               忘记主密码？使用恢复码重置
@@ -208,22 +279,25 @@
     </div>
 
     <!-- 密码列表 -->
-    <div v-else>
+    <div v-else class="animate-fade-in">
       <!-- 工具栏 -->
-      <div class="flex flex-col sm:flex-row gap-4 mb-6">
+      <div class="flex flex-col sm:flex-row gap-4 mb-8">
         <div class="flex-1 flex gap-4">
-          <select v-model="selectedCategory" class="input w-48">
+          <select
+            v-model="selectedCategory"
+            class="input w-48 bg-card hover:border-emerald-500/50 transition-colors"
+          >
             <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
           </select>
-          <div class="relative flex-1">
+          <div class="relative flex-1 group">
             <input
               v-model="searchQuery"
               type="text"
-              class="input w-full pl-10"
+              class="input w-full pl-10 bg-card focus:border-emerald-500 transition-all duration-300"
               placeholder="搜索密码..."
             />
             <svg
-              class="w-5 h-5 absolute left-3 top-2.5 text-gray-400"
+              class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground group-focus-within:text-emerald-500 transition-colors"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -234,7 +308,11 @@
             </svg>
           </div>
         </div>
-        <button class="btn-primary" :disabled="!cryptoSupported" @click="openAddModal">
+        <button
+          class="btn-primary bg-gradient-to-r from-emerald-600 to-teal-600 hover:shadow-lg hover:shadow-emerald-500/20 hover:-translate-y-0.5 transition-all duration-300 border-none"
+          :disabled="!cryptoSupported"
+          @click="openAddModal"
+        >
           <svg
             class="w-4 h-4 mr-2"
             viewBox="0 0 24 24"
@@ -254,38 +332,43 @@
         <div
           v-for="item in filteredPasswords"
           :key="item.id"
-          class="card p-4 hover:shadow-md transition-shadow"
+          class="card p-5 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group border-l-4 border-l-transparent hover:border-l-emerald-500"
         >
-          <div class="flex items-start justify-between mb-3">
-            <div class="flex items-center gap-3">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center gap-3 overflow-hidden">
               <div
-                class="w-10 h-10 rounded-lg bg-primary/10 dark:bg-primary/20 flex items-center justify-center"
+                class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 font-bold text-lg shrink-0 group-hover:scale-105 transition-transform"
               >
-                <span class="text-primary font-semibold">{{
-                  item.decrypted?.title?.charAt(0)?.toUpperCase() || '?'
-                }}</span>
+                {{ item.decrypted?.title?.charAt(0)?.toUpperCase() || '?' }}
               </div>
-              <div>
-                <h3 class="font-medium">{{ item.decrypted?.title || '加载中...' }}</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
-                  {{ item.decrypted?.username || '' }}
+              <div class="min-w-0">
+                <h3
+                  class="font-bold truncate text-lg group-hover:text-emerald-600 transition-colors"
+                >
+                  {{ item.decrypted?.title || '加载中...' }}
+                </h3>
+                <p
+                  class="text-sm text-muted-foreground truncate font-mono bg-muted/50 px-1.5 py-0.5 rounded inline-block mt-1"
+                >
+                  {{ item.decrypted?.username || '无用户名' }}
                 </p>
               </div>
             </div>
-            <span class="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">{{
-              item.category
-            }}</span>
+            <span
+              class="text-xs px-2 py-1 bg-muted rounded-md text-muted-foreground whitespace-nowrap"
+              >{{ item.category }}</span
+            >
           </div>
 
-          <div class="flex gap-2">
+          <div class="flex gap-2 pt-2 border-t border-border/50">
             <button
-              class="btn-ghost btn-sm flex-1 text-sm"
+              class="btn-ghost btn-sm flex-1 text-sm hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:text-emerald-600 transition-colors"
               title="复制密码"
               :disabled="!cryptoSupported"
               @click="copyPassword(item)"
             >
               <svg
-                class="w-4 h-4 mr-1"
+                class="w-4 h-4 mr-1.5"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -297,13 +380,13 @@
               复制
             </button>
             <button
-              class="btn-ghost btn-sm flex-1 text-sm"
+              class="btn-ghost btn-sm flex-1 text-sm hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 transition-colors"
               title="编辑"
               :disabled="!cryptoSupported"
               @click="openEditModal(item)"
             >
               <svg
-                class="w-4 h-4 mr-1"
+                class="w-4 h-4 mr-1.5"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -315,7 +398,7 @@
               编辑
             </button>
             <button
-              class="btn-ghost btn-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
+              class="btn-ghost btn-sm text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 transition-colors"
               title="删除"
               @click="deletePassword(item)"
             >
@@ -337,12 +420,15 @@
       </div>
 
       <!-- 空状态 -->
-      <div v-else class="text-center py-12">
+      <div v-else class="text-center py-20 animate-fade-in">
         <div
-          class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4"
+          class="w-24 h-24 bg-muted/30 rounded-full flex items-center justify-center mx-auto mb-6 relative group"
         >
+          <div
+            class="absolute inset-0 bg-emerald-500/10 rounded-full animate-ping opacity-20"
+          ></div>
           <svg
-            class="w-8 h-8 text-gray-400"
+            class="w-12 h-12 text-muted-foreground/50 group-hover:text-emerald-500 transition-colors duration-500"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -351,9 +437,25 @@
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
         </div>
-        <h3 class="text-lg font-medium mb-2">还没有密码记录</h3>
-        <p class="text-gray-500 dark:text-gray-400 mb-4">点击"添加密码"开始存储您的账号信息</p>
-        <button class="btn-primary" :disabled="!cryptoSupported" @click="openAddModal">
+        <h3 class="text-xl font-bold mb-2">还没有密码记录</h3>
+        <p class="text-muted-foreground mb-8 max-w-sm mx-auto">
+          您的密码保险箱是空的。添加第一个密码，让我们来帮您安全保管。
+        </p>
+        <button
+          class="btn-primary bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg hover:shadow-emerald-500/25 hover:-translate-y-1 transition-all duration-300 border-none"
+          :disabled="!cryptoSupported"
+          @click="openAddModal"
+        >
+          <svg
+            class="w-4 h-4 mr-2"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
           添加密码
         </button>
       </div>

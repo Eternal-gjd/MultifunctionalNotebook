@@ -229,7 +229,7 @@ const formatDate = (dateStr: string) => {
             创建一个新团队，邀请他人加入并共享资源。
           </p>
           <UiInput v-model="createName" label="团队名称" placeholder="例如：我的家庭组" />
-          <UiButton variant="primary" class="w-full" :loading="loading" @click="handleCreateTeam">
+          <UiButton variant="default" class="w-full" :loading="loading" @click="handleCreateTeam">
             创建团队
           </UiButton>
         </div>
@@ -404,7 +404,7 @@ const formatDate = (dateStr: string) => {
               <p class="font-medium text-gray-900 dark:text-white">退出团队</p>
               <p class="text-sm text-gray-500">退出当前团队，您将失去访问团队资源的权限。</p>
             </div>
-            <UiButton variant="danger" @click="handleLeaveTeam"> 退出团队 </UiButton>
+            <UiButton variant="destructive" @click="handleLeaveTeam"> 退出团队 </UiButton>
           </div>
 
           <div v-if="isOwner" class="flex items-center justify-between">
@@ -412,7 +412,7 @@ const formatDate = (dateStr: string) => {
               <p class="font-medium text-gray-900 dark:text-white">解散团队</p>
               <p class="text-sm text-gray-500">永久删除团队及其所有数据。此操作无法撤销。</p>
             </div>
-            <UiButton variant="danger" @click="handleDissolveTeam"> 解散团队 </UiButton>
+            <UiButton variant="destructive" @click="handleDissolveTeam"> 解散团队 </UiButton>
           </div>
         </div>
       </UiCard>

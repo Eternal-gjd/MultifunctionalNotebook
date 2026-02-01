@@ -2,14 +2,21 @@
   <div class="h-full flex flex-col -m-4 sm:-m-6 lg:-m-8">
     <!-- Header -->
     <div
-      class="flex items-center justify-between px-6 py-4 border-b border-border bg-card/50 backdrop-blur-sm"
+      class="flex items-center justify-between px-6 py-4 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-10"
     >
       <div>
-        <h1 class="text-2xl font-bold tracking-tight">笔记</h1>
+        <h1
+          class="text-2xl font-bold tracking-tight bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent"
+        >
+          笔记
+        </h1>
         <p class="text-muted-foreground text-sm mt-0.5">记录您的想法与灵感</p>
       </div>
       <div class="flex gap-2">
-        <button class="btn-secondary" @click="exportNotes">
+        <button
+          class="btn-secondary hover:bg-muted/80 transition-all duration-300"
+          @click="exportNotes"
+        >
           <svg
             class="w-4 h-4 mr-2"
             viewBox="0 0 24 24"
@@ -23,7 +30,10 @@
           </svg>
           导出 JSON
         </button>
-        <button class="btn-secondary" @click="exportBulkMarkdown">
+        <button
+          class="btn-secondary hover:bg-muted/80 transition-all duration-300"
+          @click="exportBulkMarkdown"
+        >
           <svg
             class="w-4 h-4 mr-2"
             viewBox="0 0 24 24"
@@ -38,7 +48,10 @@
           </svg>
           导出 MD
         </button>
-        <button class="btn-primary" @click="openAddModal">
+        <button
+          class="btn-primary bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5 transition-all duration-300 border-none"
+          @click="openAddModal"
+        >
           <svg
             class="w-4 h-4 mr-2"
             viewBox="0 0 24 24"
@@ -57,18 +70,18 @@
     <!-- Main content - Split view -->
     <div class="flex-1 flex overflow-hidden">
       <!-- Left sidebar - Notes list -->
-      <div class="w-80 border-r border-border flex flex-col bg-card/30">
+      <div class="w-80 border-r border-border flex flex-col bg-muted/10 backdrop-blur-sm">
         <!-- Filters -->
-        <div class="p-4 space-y-3 border-b border-border">
-          <div class="relative">
+        <div class="p-4 space-y-3 border-b border-border/50">
+          <div class="relative group">
             <input
               v-model="searchQuery"
               type="text"
-              class="input w-full pl-10 text-sm"
+              class="input w-full pl-10 text-sm bg-background/50 focus:bg-background transition-colors border-border/50 focus:border-primary"
               placeholder="搜索笔记..."
             />
             <svg
-              class="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground"
+              class="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground group-focus-within:text-primary transition-colors"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -79,20 +92,27 @@
             </svg>
           </div>
           <div class="flex gap-2">
-            <select v-model="selectedCategory" class="input flex-1 text-sm min-w-0">
+            <select
+              v-model="selectedCategory"
+              class="input flex-1 text-sm min-w-0 bg-background/50 focus:bg-background border-border/50"
+            >
               <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
             </select>
-            <select v-model="selectedTag" class="input flex-1 text-sm min-w-0">
+            <select
+              v-model="selectedTag"
+              class="input flex-1 text-sm min-w-0 bg-background/50 focus:bg-background border-border/50"
+            >
               <option v-for="tag in uniqueTags" :key="tag" :value="tag">{{ tag }}</option>
             </select>
             <button
-              class="p-2 rounded-lg transition-colors"
+              class="p-2 rounded-lg transition-all duration-300"
               :class="
                 showFavorites
-                  ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/30'
-                  : 'text-muted-foreground hover:bg-muted'
+                  ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 shadow-inner'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
               "
               @click="toggleFavorite"
+              title="只看收藏"
             >
               <svg
                 class="w-5 h-5"
@@ -110,18 +130,18 @@
         </div>
 
         <!-- Notes list -->
-        <div class="flex-1 overflow-y-auto">
+        <div class="flex-1 overflow-y-auto scrollbar-thin">
           <div v-if="loading" class="flex justify-center py-12">
             <div
-              class="animate-spin rounded-full h-6 w-6 border-2 border-primary border-t-transparent"
+              class="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"
             ></div>
           </div>
-          <div v-else-if="notes.length === 0" class="text-center py-12 px-4">
+          <div v-else-if="notes.length === 0" class="text-center py-12 px-4 animate-fade-in">
             <div
-              class="w-12 h-12 bg-muted rounded-full flex items-center justify-center mx-auto mb-3"
+              class="w-16 h-16 bg-muted/50 rounded-2xl flex items-center justify-center mx-auto mb-4"
             >
               <svg
-                class="w-6 h-6 text-muted-foreground"
+                class="w-8 h-8 text-muted-foreground/50"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -131,30 +151,39 @@
                 <polyline points="14 2 14 8 20 8"></polyline>
               </svg>
             </div>
-            <p class="text-muted-foreground text-sm">暂无笔记</p>
+            <p class="text-muted-foreground text-sm font-medium">暂无笔记</p>
+            <p class="text-xs text-muted-foreground/70 mt-1">开始创建您的第一篇笔记吧</p>
           </div>
-          <div v-else class="divide-y divide-border">
+          <div v-else class="divide-y divide-border/50">
             <div
               v-for="note in filteredNotes"
               :key="note.id"
-              class="p-4 cursor-pointer transition-all duration-200 group"
+              class="p-4 cursor-pointer transition-all duration-200 group relative hover:z-10"
               :class="
                 selectedNote?.id === note.id
-                  ? 'bg-primary/10 border-l-2 border-l-primary'
-                  : 'hover:bg-muted/50 border-l-2 border-l-transparent'
+                  ? 'bg-primary/5 border-l-4 border-l-primary shadow-sm'
+                  : 'hover:bg-card hover:shadow-md border-l-4 border-l-transparent'
               "
               @click="selectNote(note)"
             >
               <div class="flex items-start justify-between gap-2">
-                <h3 class="font-medium text-sm truncate flex-1">{{ note.title }}</h3>
+                <h3
+                  class="font-medium text-sm truncate flex-1 transition-colors"
+                  :class="selectedNote?.id === note.id ? 'text-primary' : 'text-foreground'"
+                >
+                  {{ note.title }}
+                </h3>
                 <button
-                  class="opacity-0 group-hover:opacity-100 transition-opacity"
+                  class="transition-all duration-300 hover:scale-110"
+                  :class="note.isFavorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'"
                   @click.stop="toggleNoteFavorite(note)"
                 >
                   <svg
                     class="w-4 h-4"
                     :class="
-                      note.isFavorite ? 'text-amber-500 fill-amber-500' : 'text-muted-foreground'
+                      note.isFavorite
+                        ? 'text-amber-500 fill-amber-500'
+                        : 'text-muted-foreground hover:text-amber-500'
                     "
                     viewBox="0 0 24 24"
                     :fill="note.isFavorite ? 'currentColor' : 'none'"
@@ -167,22 +196,25 @@
                   </svg>
                 </button>
               </div>
-              <p class="text-xs text-muted-foreground mt-1 line-clamp-2">
+              <p class="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">
                 {{ note.content ? note.content.substring(0, 100) : '空笔记' }}
               </p>
-              <div class="flex items-center gap-2 mt-2 flex-wrap">
-                <span class="text-xs px-1.5 py-0.5 bg-muted rounded">{{ note.category }}</span>
+              <div class="flex items-center gap-2 mt-3 flex-wrap">
+                <span
+                  class="text-[10px] px-1.5 py-0.5 bg-muted/80 rounded border border-border/50"
+                  >{{ note.category }}</span
+                >
                 <span
                   v-for="tag in note.tags?.slice(0, 3)"
                   :key="tag"
-                  class="text-xs px-1.5 py-0.5 bg-primary/10 text-primary rounded-full"
+                  class="text-[10px] px-1.5 py-0.5 bg-primary/10 text-primary rounded-full"
                 >
                   #{{ tag }}
                 </span>
-                <span v-if="(note.tags?.length || 0) > 3" class="text-xs text-muted-foreground"
+                <span v-if="(note.tags?.length || 0) > 3" class="text-[10px] text-muted-foreground"
                   >+{{ note.tags.length - 3 }}</span
                 >
-                <span class="text-xs text-muted-foreground ml-auto">{{
+                <span class="text-[10px] text-muted-foreground ml-auto font-mono">{{
                   formatDate(note.updatedAt)
                 }}</span>
               </div>

@@ -1,24 +1,30 @@
 <template>
-  <div class="max-w-6xl mx-auto">
+  <div class="max-w-6xl mx-auto px-4 py-8">
     <!-- Header -->
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold">书签收藏</h1>
+    <div class="mb-8">
+      <h1
+        class="text-3xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent"
+      >
+        书签收藏
+      </h1>
       <p class="text-muted-foreground mt-1">收藏和管理您喜爱的网站</p>
     </div>
 
     <!-- Add URL Input -->
-    <div class="card p-4 mb-6">
-      <div class="flex gap-3">
-        <div class="relative flex-1">
+    <div
+      class="card p-6 mb-8 shadow-lg border-t-4 border-t-pink-500 bg-gradient-to-br from-card to-pink-50/20 dark:to-pink-900/10"
+    >
+      <div class="flex flex-col md:flex-row gap-4">
+        <div class="relative flex-1 group">
           <input
             v-model="newUrl"
             type="url"
-            class="input w-full pl-10"
+            class="input w-full pl-12 py-3 text-lg bg-background shadow-inner focus:ring-pink-500/20 focus:border-pink-500 transition-all"
             placeholder="粘贴网址自动获取信息..."
             @keyup.enter="fetchAndAdd"
           />
           <svg
-            class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground"
+            class="w-6 h-6 absolute left-4 top-3.5 text-muted-foreground group-focus-within:text-pink-500 transition-colors"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -28,10 +34,14 @@
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
           </svg>
         </div>
-        <button class="btn-primary" :disabled="fetchingMeta || !newUrl" @click="fetchAndAdd">
+        <button
+          class="btn-primary px-8 py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:shadow-lg hover:shadow-pink-500/25 hover:-translate-y-0.5 transition-all duration-300 border-none font-medium text-lg whitespace-nowrap"
+          :disabled="fetchingMeta || !newUrl"
+          @click="fetchAndAdd"
+        >
           <svg
             v-if="fetchingMeta"
-            class="w-4 h-4 mr-2 animate-spin"
+            class="w-5 h-5 mr-2 animate-spin"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -41,7 +51,7 @@
           </svg>
           <svg
             v-else
-            class="w-4 h-4 mr-2"
+            class="w-5 h-5 mr-2"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -56,20 +66,23 @@
     </div>
 
     <!-- Toolbar -->
-    <div class="flex flex-col sm:flex-row gap-4 mb-6">
+    <div class="flex flex-col sm:flex-row gap-4 mb-8">
       <div class="flex-1 flex gap-3">
-        <select v-model="selectedCategory" class="input w-48">
+        <select
+          v-model="selectedCategory"
+          class="input w-48 bg-card hover:border-pink-500/50 transition-colors"
+        >
           <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
         </select>
-        <div class="relative flex-1">
+        <div class="relative flex-1 group">
           <input
             v-model="searchQuery"
             type="text"
-            class="input w-full pl-10"
+            class="input w-full pl-10 bg-card focus:border-pink-500 transition-all duration-300"
             placeholder="搜索书签..."
           />
           <svg
-            class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground"
+            class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground group-focus-within:text-pink-500 transition-colors"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -82,7 +95,7 @@
       </div>
       <div class="flex gap-2">
         <button
-          class="btn-secondary flex items-center gap-2"
+          class="btn-secondary flex items-center gap-2 hover:bg-muted/80 transition-colors"
           :disabled="bookmarks.length === 0"
           @click="exportBookmarks"
         >
@@ -99,7 +112,10 @@
           </svg>
           导出
         </button>
-        <button class="btn-secondary flex items-center gap-2" @click="triggerImport">
+        <button
+          class="btn-secondary flex items-center gap-2 hover:bg-muted/80 transition-colors"
+          @click="triggerImport"
+        >
           <svg
             class="w-4 h-4"
             viewBox="0 0 24 24"
@@ -126,75 +142,117 @@
     <!-- Loading -->
     <div v-if="loading" class="flex justify-center py-12">
       <div
-        class="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent"
+        class="animate-spin rounded-full h-8 w-8 border-2 border-pink-500 border-t-transparent"
       ></div>
     </div>
 
     <!-- Bookmarks grid -->
-    <div v-else-if="filteredBookmarks.length > 0" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div
+      v-else-if="filteredBookmarks.length > 0"
+      class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 animate-fade-in"
+    >
       <div
         v-for="bookmark in filteredBookmarks"
         :key="bookmark.id"
-        class="card group overflow-hidden hover:shadow-lg transition-all duration-300"
+        class="card group overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border-0 shadow-sm bg-card"
       >
         <!-- Image preview -->
         <div
           v-if="bookmark.image && !imageErrors[bookmark.id]"
-          class="relative h-32 overflow-hidden bg-muted"
+          class="relative h-40 overflow-hidden bg-muted"
         >
           <NuxtImg
             :src="bookmark.image"
             :alt="bookmark.title"
-            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
             loading="lazy"
             sizes="sm:640px md:768px lg:1024px"
             @error="imageErrors[bookmark.id] = true"
           />
           <div
-            class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"
+            class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300"
           ></div>
+          <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+            <span class="text-xs text-white/90 bg-black/40 px-2 py-0.5 rounded backdrop-blur-md">{{
+              formatUrl(bookmark.url)
+            }}</span>
+          </div>
+        </div>
+        <div
+          v-else
+          class="h-24 bg-gradient-to-br from-pink-50 to-rose-100 dark:from-pink-900/20 dark:to-rose-900/20 flex items-center justify-center relative overflow-hidden group-hover:h-40 transition-all duration-300"
+        >
+          <svg
+            class="w-12 h-12 text-pink-300 dark:text-pink-700 opacity-50 absolute -bottom-2 -right-2 transform rotate-12"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
         </div>
 
-        <div class="p-4">
-          <div class="flex items-start gap-3">
+        <div class="p-5">
+          <div class="flex items-start gap-4">
             <!-- Favicon -->
             <div
-              class="w-10 h-10 rounded-lg bg-muted flex items-center justify-center shrink-0 overflow-hidden"
+              class="w-10 h-10 rounded-xl bg-muted/50 p-1.5 flex items-center justify-center shrink-0 overflow-hidden shadow-sm group-hover:shadow-md transition-shadow -mt-10 relative z-10 bg-card border border-border"
             >
               <NuxtImg
                 v-if="bookmark.favicon && !faviconErrors[bookmark.id]"
                 :src="bookmark.favicon"
                 :alt="bookmark.title"
-                class="w-6 h-6 object-contain"
+                class="w-full h-full object-contain"
                 loading="lazy"
                 @error="faviconErrors[bookmark.id] = true"
               />
-              <span v-else class="text-lg font-bold text-muted-foreground">{{
+              <span v-else class="text-lg font-bold text-pink-600">{{
                 bookmark.title?.charAt(0)?.toUpperCase() || '?'
               }}</span>
             </div>
 
-            <div class="flex-1 min-w-0">
-              <h3 class="font-medium truncate">{{ bookmark.title }}</h3>
-              <p class="text-xs text-muted-foreground truncate">{{ formatUrl(bookmark.url) }}</p>
+            <div class="flex-1 min-w-0 pt-1">
+              <h3 class="font-bold truncate group-hover:text-pink-600 transition-colors text-lg">
+                {{ bookmark.title }}
+              </h3>
             </div>
           </div>
 
-          <p v-if="bookmark.description" class="text-sm text-muted-foreground mt-3 line-clamp-2">
+          <p
+            v-if="bookmark.description"
+            class="text-sm text-muted-foreground mt-3 line-clamp-2 h-10 leading-relaxed"
+          >
             {{ bookmark.description }}
           </p>
+          <p v-else class="text-sm text-muted-foreground/50 mt-3 italic h-10 flex items-center">
+            暂无描述
+          </p>
 
-          <div class="flex items-center justify-between mt-4 pt-3 border-t border-border">
+          <div class="flex items-center justify-between mt-4 pt-4 border-t border-border/50">
             <div class="flex items-center gap-2">
-              <span class="text-xs px-2 py-0.5 bg-muted rounded">{{ bookmark.category }}</span>
-              <span v-if="bookmark.visitCount" class="text-xs text-muted-foreground">
-                访问 {{ bookmark.visitCount }} 次
+              <span class="text-xs px-2 py-1 bg-muted rounded font-medium text-muted-foreground">{{
+                bookmark.category
+              }}</span>
+              <span
+                v-if="bookmark.visitCount"
+                class="text-xs text-muted-foreground flex items-center gap-1"
+              >
+                <svg
+                  class="w-3 h-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                {{ bookmark.visitCount }}
               </span>
             </div>
 
             <div class="flex gap-1">
               <button
-                class="p-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+                class="p-2 rounded-lg text-muted-foreground hover:bg-pink-50 hover:text-pink-600 dark:hover:bg-pink-900/20 transition-colors"
                 title="访问"
                 @click="visitBookmark(bookmark)"
               >
@@ -211,7 +269,7 @@
                 </svg>
               </button>
               <button
-                class="p-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors"
+                class="p-2 rounded-lg text-muted-foreground hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 transition-colors"
                 title="编辑"
                 @click="openEditModal(bookmark)"
               >
@@ -227,7 +285,7 @@
                 </svg>
               </button>
               <button
-                class="p-2 rounded-lg text-destructive hover:bg-destructive/10 transition-colors"
+                class="p-2 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 transition-colors"
                 title="删除"
                 @click="deleteBookmark(bookmark)"
               >
@@ -251,10 +309,13 @@
     </div>
 
     <!-- Empty state -->
-    <div v-else class="text-center py-16">
-      <div class="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+    <div v-else class="text-center py-20 animate-fade-in">
+      <div
+        class="w-24 h-24 bg-muted/30 rounded-full flex items-center justify-center mx-auto mb-6 relative group"
+      >
+        <div class="absolute inset-0 bg-pink-500/10 rounded-full animate-ping opacity-20"></div>
         <svg
-          class="w-10 h-10 text-muted-foreground"
+          class="w-12 h-12 text-muted-foreground/50 group-hover:text-pink-500 transition-colors duration-500"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -263,8 +324,10 @@
           <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
         </svg>
       </div>
-      <h3 class="text-xl font-medium mb-2">暂无书签</h3>
-      <p class="text-muted-foreground mb-6">粘贴网址添加您的第一个书签</p>
+      <h3 class="text-xl font-bold mb-2">暂无书签</h3>
+      <p class="text-muted-foreground mb-8 max-w-sm mx-auto">
+        粘贴网址到上方输入框，开始收藏您喜欢的网站。
+      </p>
     </div>
 
     <!-- Edit Modal -->
@@ -274,7 +337,10 @@
         <div
           class="relative bg-card rounded-2xl shadow-2xl w-full max-w-lg p-6 animate-fade-in border border-border"
         >
-          <h2 class="text-xl font-bold mb-6">{{ editingItem ? '编辑书签' : '添加书签' }}</h2>
+          <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <span class="w-1 h-6 bg-pink-500 rounded-full"></span>
+            {{ editingItem ? '编辑书签' : '添加书签' }}
+          </h2>
 
           <form class="space-y-4" @submit.prevent="saveBookmark">
             <div>
@@ -282,7 +348,7 @@
               <input
                 v-model="form.url"
                 type="url"
-                class="input w-full"
+                class="input w-full focus:border-pink-500 focus:ring-pink-500/20"
                 placeholder="https://..."
                 required
               />
@@ -292,7 +358,7 @@
               <input
                 v-model="form.title"
                 type="text"
-                class="input w-full"
+                class="input w-full focus:border-pink-500 focus:ring-pink-500/20"
                 placeholder="网站标题"
                 required
               />
@@ -301,7 +367,7 @@
               <label class="block text-sm font-medium mb-2">描述</label>
               <textarea
                 v-model="form.description"
-                class="input w-full h-20 resize-none"
+                class="input w-full h-20 resize-none focus:border-pink-500 focus:ring-pink-500/20"
                 placeholder="网站描述..."
               ></textarea>
             </div>
@@ -311,7 +377,7 @@
                 <input
                   v-model="form.category"
                   type="text"
-                  class="input w-full"
+                  class="input w-full focus:border-pink-500 focus:ring-pink-500/20"
                   placeholder="例如：工具"
                 />
               </div>
@@ -320,7 +386,7 @@
                 <input
                   v-model="form.favicon"
                   type="url"
-                  class="input w-full"
+                  class="input w-full focus:border-pink-500 focus:ring-pink-500/20"
                   placeholder="favicon URL"
                 />
               </div>
@@ -329,7 +395,7 @@
               <label class="block text-sm font-medium mb-2">备注</label>
               <textarea
                 v-model="form.notes"
-                class="input w-full h-16 resize-none"
+                class="input w-full h-16 resize-none focus:border-pink-500 focus:ring-pink-500/20"
                 placeholder="个人备注..."
               ></textarea>
             </div>
@@ -338,7 +404,11 @@
 
             <div class="flex gap-3 pt-2">
               <button type="button" class="btn-secondary flex-1" @click="closeModal">取消</button>
-              <button type="submit" class="btn-primary flex-1" :disabled="saveLoading">
+              <button
+                type="submit"
+                class="btn-primary flex-1 bg-gradient-to-r from-pink-600 to-rose-600 border-none"
+                :disabled="saveLoading"
+              >
                 {{ saveLoading ? '保存中...' : '保存' }}
               </button>
             </div>

@@ -1,37 +1,66 @@
 <template>
-  <div class="max-w-6xl mx-auto">
+  <div class="max-w-6xl mx-auto px-4 py-8">
     <!-- Header -->
-    <div class="mb-6">
-      <h1 class="text-2xl font-bold">待办事项</h1>
-      <p class="text-muted-foreground mt-1">管理您的任务和计划</p>
+    <div class="mb-8 flex items-center justify-between">
+      <div>
+        <h1
+          class="text-3xl font-bold bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent"
+        >
+          待办事项
+        </h1>
+        <p class="text-muted-foreground mt-1">高效管理您的任务和计划</p>
+      </div>
+      <button
+        class="btn-primary bg-gradient-to-r from-primary to-blue-600 hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5 transition-all duration-300"
+        @click="openAddModal"
+      >
+        <svg
+          class="w-4 h-4 mr-2"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        添加任务
+      </button>
     </div>
 
     <!-- Quick Stats -->
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
-      <div class="card p-4">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+      <div
+        class="card p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20"
+      >
         <div class="flex flex-col">
-          <p class="text-xs text-muted-foreground mb-1">总任务</p>
-          <p class="text-2xl font-bold">{{ todos.length }}</p>
+          <p class="text-xs text-muted-foreground mb-1 font-medium">总任务</p>
+          <p class="text-2xl font-bold tracking-tight">{{ todos.length }}</p>
         </div>
       </div>
-      <div class="card p-4">
+      <div
+        class="card p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20"
+      >
         <div class="flex flex-col">
-          <p class="text-xs text-muted-foreground mb-1">完成率</p>
+          <p class="text-xs text-muted-foreground mb-1 font-medium">完成率</p>
           <div class="flex items-end gap-2">
-            <p class="text-2xl font-bold">{{ completionRate }}%</p>
-            <div class="w-full bg-muted h-1.5 rounded-full mb-2 overflow-hidden">
+            <p class="text-2xl font-bold tracking-tight">{{ completionRate }}%</p>
+            <div class="w-full bg-muted/50 h-1.5 rounded-full mb-2 overflow-hidden">
               <div
-                class="bg-primary h-full rounded-full transition-all duration-500"
+                class="bg-gradient-to-r from-primary to-blue-500 h-full rounded-full transition-all duration-1000 ease-out"
                 :style="{ width: `${completionRate}%` }"
               ></div>
             </div>
           </div>
         </div>
       </div>
-      <div class="card p-4">
+      <div
+        class="card p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-1 cursor-pointer group"
+        @click="selectedStatus = 'pending'"
+      >
         <div class="flex items-center gap-3">
           <div
-            class="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center"
+            class="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
           >
             <svg
               class="w-5 h-5 text-orange-600"
@@ -45,15 +74,18 @@
             </svg>
           </div>
           <div>
-            <p class="text-2xl font-bold">{{ todayTasks.length }}</p>
-            <p class="text-xs text-muted-foreground">今日待办</p>
+            <p class="text-2xl font-bold tracking-tight">{{ todayTasks.length }}</p>
+            <p class="text-xs text-muted-foreground font-medium">今日待办</p>
           </div>
         </div>
       </div>
-      <div class="card p-4">
+      <div
+        class="card p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-1 cursor-pointer group"
+        @click="selectedStatus = 'pending'"
+      >
         <div class="flex items-center gap-3">
           <div
-            class="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center"
+            class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
           >
             <svg
               class="w-5 h-5 text-red-600"
@@ -70,15 +102,18 @@
             </svg>
           </div>
           <div>
-            <p class="text-2xl font-bold">{{ overdueTasks.length }}</p>
-            <p class="text-xs text-muted-foreground">已逾期</p>
+            <p class="text-2xl font-bold tracking-tight">{{ overdueTasks.length }}</p>
+            <p class="text-xs text-muted-foreground font-medium">已逾期</p>
           </div>
         </div>
       </div>
-      <div class="card p-4">
+      <div
+        class="card p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-1 cursor-pointer group"
+        @click="selectedStatus = 'pending'"
+      >
         <div class="flex items-center gap-3">
           <div
-            class="w-10 h-10 rounded-lg bg-primary/10 dark:bg-primary/20 flex items-center justify-center"
+            class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
           >
             <svg
               class="w-5 h-5 text-primary"
@@ -92,15 +127,18 @@
             </svg>
           </div>
           <div>
-            <p class="text-2xl font-bold">{{ pendingTasks.length }}</p>
-            <p class="text-xs text-muted-foreground">待完成</p>
+            <p class="text-2xl font-bold tracking-tight">{{ pendingTasks.length }}</p>
+            <p class="text-xs text-muted-foreground font-medium">待完成</p>
           </div>
         </div>
       </div>
-      <div class="card p-4">
+      <div
+        class="card p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-1 cursor-pointer group"
+        @click="selectedStatus = 'completed'"
+      >
         <div class="flex items-center gap-3">
           <div
-            class="w-10 h-10 rounded-lg bg-green-100 dark:bg-green-900/30 flex items-center justify-center"
+            class="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300"
           >
             <svg
               class="w-5 h-5 text-green-600"
@@ -113,8 +151,8 @@
             </svg>
           </div>
           <div>
-            <p class="text-2xl font-bold">{{ completedTasks.length }}</p>
-            <p class="text-xs text-muted-foreground">已完成</p>
+            <p class="text-2xl font-bold tracking-tight">{{ completedTasks.length }}</p>
+            <p class="text-xs text-muted-foreground font-medium">已完成</p>
           </div>
         </div>
       </div>
@@ -123,12 +161,12 @@
     <!-- Batch Actions Toolbar -->
     <div
       v-if="selectedIds.size > 0"
-      class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-card border border-border shadow-xl rounded-full px-6 py-3 flex items-center gap-4 animate-in slide-in-from-bottom-10 fade-in duration-300"
+      class="fixed bottom-8 left-1/2 -translate-x-1/2 z-40 bg-card/90 backdrop-blur-md border border-border shadow-2xl rounded-full px-8 py-4 flex items-center gap-6 animate-in slide-in-from-bottom-10 fade-in duration-300 ring-1 ring-border/50"
     >
       <span class="text-sm font-medium">已选择 {{ selectedIds.size }} 项</span>
       <div class="h-4 w-px bg-border"></div>
       <button
-        class="text-sm font-medium text-green-600 hover:text-green-700 flex items-center gap-1"
+        class="text-sm font-medium text-green-600 hover:text-green-700 flex items-center gap-2 hover:scale-105 transition-transform"
         @click="batchAction('complete')"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -137,7 +175,7 @@
         标记完成
       </button>
       <button
-        class="text-sm font-medium text-red-600 hover:text-red-700 flex items-center gap-1"
+        class="text-sm font-medium text-red-600 hover:text-red-700 flex items-center gap-2 hover:scale-105 transition-transform"
         @click="batchAction('delete')"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -150,7 +188,7 @@
       </button>
       <div class="h-4 w-px bg-border"></div>
       <button
-        class="text-sm text-muted-foreground hover:text-foreground"
+        class="text-sm text-muted-foreground hover:text-foreground transition-colors"
         @click="selectedIds.clear()"
       >
         取消
@@ -158,12 +196,14 @@
     </div>
 
     <!-- Toolbar -->
-    <div class="flex flex-col xl:flex-row gap-4 mb-6">
+    <div class="flex flex-col xl:flex-row gap-4 mb-8">
       <div class="flex-1 flex flex-wrap gap-3 items-center">
-        <label class="flex items-center gap-2 text-sm font-medium mr-2 cursor-pointer select-none">
+        <label
+          class="flex items-center gap-2 text-sm font-medium mr-2 cursor-pointer select-none px-3 py-2 hover:bg-muted/50 rounded-lg transition-colors"
+        >
           <input
             type="checkbox"
-            class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
+            class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary transition-colors"
             :checked="filteredTodos.length > 0 && selectedIds.size === filteredTodos.length"
             :indeterminate="selectedIds.size > 0 && selectedIds.size < filteredTodos.length"
             @change="(e: any) => toggleAll(e.target.checked)"
@@ -171,7 +211,10 @@
           全选
         </label>
 
-        <select v-model="sortOption" class="input w-40">
+        <select
+          v-model="sortOption"
+          class="input w-40 bg-card hover:border-primary/50 transition-colors"
+        >
           <option value="dueDate-asc">📅 到期日 (升序)</option>
           <option value="dueDate-desc">📅 到期日 (降序)</option>
           <option value="priority-desc">⚡ 优先级 (高到低)</option>
@@ -181,15 +224,24 @@
           <option value="status">📝 状态</option>
         </select>
 
-        <select v-model="selectedCategory" class="input w-32">
+        <select
+          v-model="selectedCategory"
+          class="input w-32 bg-card hover:border-primary/50 transition-colors"
+        >
           <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
         </select>
-        <select v-model="selectedStatus" class="input w-28">
+        <select
+          v-model="selectedStatus"
+          class="input w-28 bg-card hover:border-primary/50 transition-colors"
+        >
           <option value="全部">全部状态</option>
           <option value="pending">待完成</option>
           <option value="completed">已完成</option>
         </select>
-        <select v-model="selectedPriority" class="input w-28">
+        <select
+          v-model="selectedPriority"
+          class="input w-28 bg-card hover:border-primary/50 transition-colors"
+        >
           <option value="全部">全部优先级</option>
           <option value="high">高优先级</option>
           <option value="medium">中优先级</option>
@@ -197,7 +249,10 @@
         </select>
       </div>
       <div class="flex gap-3">
-        <button class="btn-secondary whitespace-nowrap" @click="exportTodos">
+        <button
+          class="btn-secondary whitespace-nowrap hover:bg-muted/80 transition-all duration-300"
+          @click="exportTodos"
+        >
           <svg
             class="w-4 h-4 mr-2"
             viewBox="0 0 24 24"
@@ -211,15 +266,15 @@
           </svg>
           导出
         </button>
-        <div class="relative flex-1 sm:w-64">
+        <div class="relative flex-1 sm:w-64 group">
           <input
             v-model="searchQuery"
             type="text"
-            class="input w-full pl-10"
+            class="input w-full pl-10 bg-card focus:border-primary transition-all duration-300"
             placeholder="搜索任务..."
           />
           <svg
-            class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground"
+            class="w-5 h-5 absolute left-3 top-2.5 text-muted-foreground group-focus-within:text-primary transition-colors"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -229,19 +284,6 @@
             <path d="m21 21-4.35-4.35"></path>
           </svg>
         </div>
-        <button class="btn-primary whitespace-nowrap" @click="openAddModal">
-          <svg
-            class="w-4 h-4 mr-2"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          添加任务
-        </button>
       </div>
     </div>
 
@@ -253,7 +295,10 @@
     </div>
 
     <!-- Today's tasks -->
-    <div v-else-if="todayTasks.length > 0 && selectedStatus !== 'completed'" class="mb-8">
+    <div
+      v-else-if="todayTasks.length > 0 && selectedStatus !== 'completed'"
+      class="mb-8 animate-fade-in"
+    >
       <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
         <svg
           class="w-5 h-5 text-orange-500"
@@ -265,7 +310,14 @@
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
-        今日待办
+        <span
+          class="bg-gradient-to-r from-orange-600 to-amber-600 bg-clip-text text-transparent font-bold"
+          >今日待办</span
+        >
+        <span
+          class="text-xs px-2 py-0.5 bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 rounded-full"
+          >{{ todayTasks.length }}</span
+        >
       </h2>
       <div class="space-y-3">
         <TodoCard
@@ -282,7 +334,10 @@
     </div>
 
     <!-- Overdue tasks -->
-    <div v-if="overdueTasks.length > 0 && selectedStatus !== 'completed'" class="mb-8">
+    <div
+      v-if="overdueTasks.length > 0 && selectedStatus !== 'completed'"
+      class="mb-8 animate-fade-in delay-75"
+    >
       <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 text-red-600">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path
@@ -291,7 +346,14 @@
           <line x1="12" y1="9" x2="12" y2="13"></line>
           <line x1="12" y1="17" x2="12.01" y2="17"></line>
         </svg>
-        已逾期
+        <span
+          class="bg-gradient-to-r from-red-600 to-rose-600 bg-clip-text text-transparent font-bold"
+          >已逾期</span
+        >
+        <span
+          class="text-xs px-2 py-0.5 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full"
+          >{{ overdueTasks.length }}</span
+        >
       </h2>
       <div class="space-y-3">
         <TodoCard
@@ -309,12 +371,33 @@
     </div>
 
     <!-- All tasks -->
-    <div v-if="filteredTodos.length > 0">
+    <div v-if="filteredTodos.length > 0" class="animate-fade-in delay-100">
       <h2
         v-if="todayTasks.length > 0 || overdueTasks.length > 0"
-        class="text-lg font-semibold mb-4"
+        class="text-lg font-semibold mb-4 flex items-center gap-2"
       >
-        {{ selectedStatus === 'completed' ? '已完成' : '其他任务' }}
+        <svg
+          v-if="selectedStatus === 'completed'"
+          class="w-5 h-5 text-green-600"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <svg
+          v-else
+          class="w-5 h-5 text-primary"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span>{{ selectedStatus === 'completed' ? '已完成' : '其他任务' }}</span>
       </h2>
       <div class="space-y-3">
         <TodoCard
@@ -331,10 +414,13 @@
     </div>
 
     <!-- Empty state -->
-    <div v-if="!loading && todos.length === 0" class="text-center py-16">
-      <div class="w-20 h-20 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+    <div v-if="!loading && todos.length === 0" class="text-center py-20 animate-fade-in">
+      <div
+        class="w-24 h-24 bg-muted/30 rounded-full flex items-center justify-center mx-auto mb-6 relative"
+      >
+        <div class="absolute inset-0 bg-primary/5 rounded-full animate-ping opacity-20"></div>
         <svg
-          class="w-10 h-10 text-muted-foreground"
+          class="w-12 h-12 text-muted-foreground/50"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -344,9 +430,26 @@
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
         </svg>
       </div>
-      <h3 class="text-xl font-medium mb-2">暂无任务</h3>
-      <p class="text-muted-foreground mb-6">创建您的第一个待办事项</p>
-      <button class="btn-primary" @click="openAddModal">添加任务</button>
+      <h3 class="text-xl font-bold mb-2">暂无任务</h3>
+      <p class="text-muted-foreground mb-8 max-w-sm mx-auto">
+        所有任务都已完成，或者您还没有创建任何任务。享受您的空闲时间吧！
+      </p>
+      <button
+        class="btn-primary shadow-lg hover:shadow-primary/25 hover:-translate-y-1 transition-all duration-300"
+        @click="openAddModal"
+      >
+        <svg
+          class="w-4 h-4 mr-2"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        创建第一个任务
+      </button>
     </div>
 
     <!-- Add/Edit Modal -->
@@ -449,9 +552,10 @@ const TodoCard = defineComponent({
   emits: ['toggle', 'edit', 'delete', 'select'],
   setup(props, { emit }) {
     const priorityColors = {
-      high: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-      medium: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-      low: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+      high: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-900',
+      medium:
+        'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400 border-yellow-200 dark:border-yellow-900',
+      low: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 border-green-200 dark:border-green-900'
     }
     const priorityLabels = { high: '高', medium: '中', low: '低' }
 
@@ -480,12 +584,14 @@ const TodoCard = defineComponent({
         'div',
         {
           class: [
-            'card p-4 group transition-all duration-200 hover:shadow-md',
+            'card p-4 group transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5',
             props.overdue && props.todo.status === 'pending'
               ? 'border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-900/10'
-              : '',
-            props.todo.status === 'completed' ? 'opacity-60' : '',
-            props.selected ? 'ring-2 ring-primary ring-offset-2 dark:ring-offset-background' : ''
+              : 'hover:border-primary/50',
+            props.todo.status === 'completed' ? 'opacity-60 bg-muted/30' : '',
+            props.selected
+              ? 'ring-2 ring-primary ring-offset-2 dark:ring-offset-background border-primary'
+              : ''
           ]
         },
         [
@@ -495,7 +601,7 @@ const TodoCard = defineComponent({
               h('input', {
                 type: 'checkbox',
                 class:
-                  'w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer',
+                  'w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer transition-all',
                 checked: props.selected,
                 onChange: (e: any) => emit('select', e.target.checked)
               })
@@ -506,18 +612,19 @@ const TodoCard = defineComponent({
               {
                 onClick: () => emit('toggle'),
                 class: [
-                  'w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all shrink-0 mt-0.5',
+                  'w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all duration-300 shrink-0 mt-0.5',
                   props.todo.status === 'completed'
-                    ? 'bg-green-500 border-green-500 text-white'
-                    : 'border-muted-foreground/30 hover:border-primary'
-                ]
+                    ? 'bg-green-500 border-green-500 text-white shadow-md scale-105'
+                    : 'border-muted-foreground/30 hover:border-primary hover:bg-primary/5'
+                ],
+                title: props.todo.status === 'completed' ? '标记为未完成' : '标记为完成'
               },
               props.todo.status === 'completed'
                 ? [
                     h(
                       'svg',
                       {
-                        class: 'w-3 h-3',
+                        class: 'w-3.5 h-3.5',
                         viewBox: '0 0 24 24',
                         fill: 'none',
                         stroke: 'currentColor',
@@ -535,8 +642,10 @@ const TodoCard = defineComponent({
                   'h3',
                   {
                     class: [
-                      'font-medium',
-                      props.todo.status === 'completed' ? 'line-through text-muted-foreground' : ''
+                      'font-medium transition-all duration-300',
+                      props.todo.status === 'completed'
+                        ? 'line-through text-muted-foreground decoration-border decoration-2'
+                        : 'text-foreground'
                     ]
                   },
                   props.todo.title
@@ -544,7 +653,10 @@ const TodoCard = defineComponent({
                 h(
                   'span',
                   {
-                    class: ['text-xs px-2 py-0.5 rounded-full', priorityColors[props.todo.priority]]
+                    class: [
+                      'text-[10px] px-2 py-0.5 rounded-full border shadow-sm font-medium',
+                      priorityColors[props.todo.priority]
+                    ]
                   },
                   priorityLabels[props.todo.priority]
                 )
@@ -552,20 +664,24 @@ const TodoCard = defineComponent({
               props.todo.description
                 ? h(
                     'p',
-                    { class: 'text-sm text-muted-foreground mt-1 line-clamp-2' },
+                    { class: 'text-sm text-muted-foreground mt-1 line-clamp-2 leading-relaxed' },
                     props.todo.description
                   )
                 : null,
               h('div', { class: 'flex items-center gap-3 mt-2 text-xs text-muted-foreground' }, [
-                h('span', { class: 'px-2 py-0.5 bg-muted rounded' }, props.todo.category),
+                h(
+                  'span',
+                  { class: 'px-2 py-0.5 bg-muted rounded border border-border/50' },
+                  props.todo.category
+                ),
                 props.todo.dueDate
                   ? h(
                       'span',
                       {
                         class:
                           props.overdue && props.todo.status === 'pending'
-                            ? 'text-red-600 font-medium'
-                            : ''
+                            ? 'text-red-600 font-medium flex items-center bg-red-100 dark:bg-red-900/30 px-2 py-0.5 rounded-full'
+                            : 'flex items-center'
                       },
                       [
                         h(
@@ -589,58 +705,67 @@ const TodoCard = defineComponent({
               ])
             ]),
             // Actions
-            h('div', { class: 'flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity' }, [
-              h(
-                'button',
-                {
-                  onClick: () => emit('edit'),
-                  class: 'p-2 rounded-lg text-muted-foreground hover:bg-muted transition-colors'
-                },
-                [
-                  h(
-                    'svg',
-                    {
-                      class: 'w-4 h-4',
-                      viewBox: '0 0 24 24',
-                      fill: 'none',
-                      stroke: 'currentColor',
-                      'stroke-width': '2'
-                    },
-                    [
-                      h('path', {
-                        d: 'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'
-                      }),
-                      h('path', { d: 'M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z' })
-                    ]
-                  )
-                ]
-              ),
-              h(
-                'button',
-                {
-                  onClick: () => emit('delete'),
-                  class: 'p-2 rounded-lg text-destructive hover:bg-destructive/10 transition-colors'
-                },
-                [
-                  h(
-                    'svg',
-                    {
-                      class: 'w-4 h-4',
-                      viewBox: '0 0 24 24',
-                      fill: 'none',
-                      stroke: 'currentColor',
-                      'stroke-width': '2'
-                    },
-                    [
-                      h('polyline', { points: '3 6 5 6 21 6' }),
-                      h('path', {
-                        d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'
-                      })
-                    ]
-                  )
-                ]
-              )
-            ])
+            h(
+              'div',
+              {
+                class:
+                  'flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-200 translate-x-2 group-hover:translate-x-0'
+              },
+              [
+                h(
+                  'button',
+                  {
+                    onClick: () => emit('edit'),
+                    class:
+                      'p-2 rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors'
+                  },
+                  [
+                    h(
+                      'svg',
+                      {
+                        class: 'w-4 h-4',
+                        viewBox: '0 0 24 24',
+                        fill: 'none',
+                        stroke: 'currentColor',
+                        'stroke-width': '2'
+                      },
+                      [
+                        h('path', {
+                          d: 'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'
+                        }),
+                        h('path', { d: 'M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z' })
+                      ]
+                    )
+                  ]
+                ),
+                h(
+                  'button',
+                  {
+                    onClick: () => emit('delete'),
+                    class:
+                      'p-2 rounded-lg text-destructive hover:bg-destructive/10 transition-colors'
+                  },
+                  [
+                    h(
+                      'svg',
+                      {
+                        class: 'w-4 h-4',
+                        viewBox: '0 0 24 24',
+                        fill: 'none',
+                        stroke: 'currentColor',
+                        'stroke-width': '2'
+                      },
+                      [
+                        h('polyline', { points: '3 6 5 6 21 6' }),
+                        h('path', {
+                          d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'
+                        })
+                      ]
+                    )
+                  ]
+                )
+              ]
+            )
           ])
         ]
       )

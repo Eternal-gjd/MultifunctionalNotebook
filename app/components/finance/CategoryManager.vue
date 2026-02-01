@@ -79,7 +79,11 @@
                 :key="icon"
                 type="button"
                 class="w-8 h-8 flex items-center justify-center rounded-md border transition-all hover:scale-110 focus:outline-none focus:ring-2 focus:ring-primary text-lg bg-background"
-                :class="form.icon === icon ? 'border-primary bg-primary/10 shadow-sm scale-110' : 'border-transparent hover:bg-muted'"
+                :class="
+                  form.icon === icon
+                    ? 'border-primary bg-primary/10 shadow-sm scale-110'
+                    : 'border-transparent hover:bg-muted'
+                "
                 @click="form.icon = icon"
               >
                 {{ icon }}

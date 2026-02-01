@@ -84,7 +84,9 @@
                 :key="icon"
                 type="button"
                 class="w-8 h-8 rounded-md border transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-primary flex items-center justify-center text-lg bg-background"
-                :class="form.icon === icon ? 'border-primary bg-primary/10 scale-110' : 'border-input'"
+                :class="
+                  form.icon === icon ? 'border-primary bg-primary/10 scale-110' : 'border-input'
+                "
                 @click="form.icon = icon"
               >
                 {{ icon }}
@@ -155,7 +157,9 @@
               </div>
             </div>
             <div class="flex flex-col items-end gap-1">
-              <span class="font-semibold text-sm">{{ getCurrencySymbol(acc.currency || 'CNY') }} {{ acc.balance.toFixed(2) }}</span>
+              <span class="font-semibold text-sm"
+                >{{ getCurrencySymbol(acc.currency || 'CNY') }} {{ acc.balance.toFixed(2) }}</span
+              >
               <div
                 class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
               >

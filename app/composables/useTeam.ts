@@ -127,10 +127,13 @@ export function useTeam() {
     loading.value = true
     error.value = null
     try {
-      const result = await apiFetch<{ inviteCode: string; inviteCodeExpiresAt: string }>(`/api/teams/${teamId}/refresh-invite`, {
-        method: 'POST'
-      })
-      
+      const result = await apiFetch<{ inviteCode: string; inviteCodeExpiresAt: string }>(
+        `/api/teams/${teamId}/refresh-invite`,
+        {
+          method: 'POST'
+        }
+      )
+
       if (team.value) {
         team.value.inviteCode = result.inviteCode
         team.value.inviteCodeExpiresAt = result.inviteCodeExpiresAt
@@ -153,7 +156,7 @@ export function useTeam() {
         method: 'PUT',
         body: { modulePermissions }
       })
-      
+
       if (team.value) {
         team.value.modulePermissions = result.modulePermissions
       }
@@ -174,9 +177,9 @@ export function useTeam() {
       await apiFetch(`/api/teams/${teamId}/members/${userId}`, {
         method: 'DELETE'
       })
-      
+
       if (team.value) {
-        team.value.members = team.value.members.filter(m => m.userId !== userId)
+        team.value.members = team.value.members.filter((m) => m.userId !== userId)
       }
     } catch (e: any) {
       error.value = e.message || '移除成员失败'

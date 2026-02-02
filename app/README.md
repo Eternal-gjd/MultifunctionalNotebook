@@ -80,28 +80,114 @@ npm run dev
 
 访问 http://localhost:3000
 
-### Docker 部署
+### Docker Compose 部署（推荐）
+
+**1. 克隆项目**
 
 ```bash
-cd app
+git clone https://gitcode.com/SenLinLonWord/MultifunctionalNotebook.git
+cd MultifunctionalNotebook/app
+```
 
-# 设置环境变量
+**2. 配置环境变量**
+
+```bash
 cp .env.example .env
-# 编辑 .env 文件，设置 AUTH_SECRET
+```
 
-# 启动服务
+编辑 `.env` 文件：
+
+```bash
+# 必须修改！生成一个至少32字符的随机密钥
+AUTH_SECRET=你的随机密钥至少32个字符abcdefghijk
+
+# 改成你的服务器域名或IP
+AUTH_ORIGIN=https://你的域名.com
+```
+
+**3. 启动服务**
+
+```bash
 docker-compose up -d
 ```
 
-服务将在 http://localhost:3000 启动
+服务会在 `http://服务器IP:3000` 启动，包含：
+
+- **app** - Nuxt 应用 (端口 3000)
+- **mongo** - MongoDB 数据库 (端口 27017)
+
+### 反向代理 + HTTPS（生产推荐）
+
+如果需要域名访问和 HTTPS，配合 Nginx：
+
+```nginx
+server {
+    listen 80;
+    server_name 你的域名.com;
+    return 301 https://$server_name$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name 你的域名.com;
+
+    ssl_certificate /path/to/cert.pem;
+    ssl_certificate_key /path/to/key.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+```
+
+### Docker 常用命令
+
+| 操作     | 命令                          |
+| -------- | ----------------------------- |
+| 启动     | `docker-compose up -d`        |
+| 停止     | `docker-compose down`         |
+| 查看日志 | `docker-compose logs -f app`  |
+| 重新构建 | `docker-compose up -d --build`|
+| 查看状态 | `docker-compose ps`           |
+
+### 数据备份与恢复
+
+MongoDB 数据存储在 Docker volume：
+
+- `mongo-data` - 数据库文件
+- `mongo-config` - 配置文件
+
+**备份：**
+
+```bash
+docker exec notes-mongodb mongodump --out=/data/backup
+docker cp notes-mongodb:/data/backup ./backup
+```
+
+**恢复：**
+
+```bash
+docker cp ./backup notes-mongodb:/data/backup
+docker exec notes-mongodb mongorestore /data/backup
+```
 
 ## 环境变量
 
-| 变量        | 说明                  | 默认值                                   |
-| ----------- | --------------------- | ---------------------------------------- |
-| MONGODB_URI | MongoDB 连接地址      | mongodb://localhost:27017/notes-platform |
-| AUTH_SECRET | 认证密钥 (至少32字符) | -                                        |
-| AUTH_ORIGIN | 应用域名              | http://localhost:3000                    |
+| 变量          | 必填 | 说明                   | 默认值                                   |
+| ------------- | ---- | ---------------------- | ---------------------------------------- |
+| `AUTH_SECRET` | ✅   | 认证密钥（至少32字符） | -                                        |
+| `AUTH_ORIGIN` | ✅   | 应用访问地址（含协议） | http://localhost:3000                    |
+| `MONGODB_URI` | ❌   | MongoDB 连接地址       | mongodb://localhost:27017/notes-platform |
+
+> **注意**: Docker Compose 模式下 `MONGODB_URI` 会自动配置为容器内地址，无需手动设置。
 
 ## 项目结构
 

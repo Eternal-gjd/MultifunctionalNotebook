@@ -15,9 +15,18 @@
       <div
         v-for="t in transactions"
         :key="t.id"
-        class="group flex items-center justify-between p-4 rounded-lg bg-card border hover:border-primary/20 hover:shadow-sm transition-all duration-200"
+        class="group relative flex items-center justify-between p-4 rounded-lg bg-card border hover:border-primary/20 hover:shadow-sm transition-all duration-200 overflow-hidden"
       >
-        <div class="flex items-center gap-4">
+        <!-- 成员名字标签 - 左上角明信片风格 -->
+        <div
+          v-if="t.ownerName"
+          :style="{ backgroundColor: getMemberColor(t.ownerId || t.ownerName) }"
+          class="absolute top-0 left-0 text-[10px] text-white font-medium px-2 py-0.5 rounded-br-lg"
+        >
+          {{ t.ownerName }}
+        </div>
+
+        <div class="flex items-center gap-4" :class="{ 'mt-3': t.ownerName }">
           <!-- Icon -->
           <div
             :class="`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${t.type === 'income' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`"
@@ -55,15 +64,7 @@
           </div>
 
           <div class="flex flex-col">
-            <div class="flex items-center gap-2">
-              <span class="font-medium text-foreground">{{ t.category }}</span>
-              <span
-                v-if="t.ownerName"
-                class="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded"
-              >
-                {{ t.ownerName }}
-              </span>
-            </div>
+            <span class="font-medium text-foreground">{{ t.category }}</span>
             <span class="text-sm text-muted-foreground line-clamp-1">{{
               t.description || t.account
             }}</span>
@@ -153,11 +154,47 @@ defineProps<{
     amount: number
     date: string
     ownerName?: string
+    ownerId?: string
   }>
   loading?: boolean
 }>()
 
 defineEmits(['edit', 'delete'])
+
+// 成员颜色列表 - 鲜艳的颜色
+const memberColors = [
+  '#3b82f6', // blue
+  '#10b981', // emerald
+  '#f59e0b', // amber
+  '#ef4444', // red
+  '#8b5cf6', // violet
+  '#ec4899', // pink
+  '#06b6d4', // cyan
+  '#f97316', // orange
+  '#6366f1', // indigo
+  '#84cc16'  // lime
+]
+
+// 根据成员ID或名字生成一致的颜色
+const memberColorCache = new Map<string, string>()
+function getMemberColor(identifier: string): string {
+  if (!identifier) return memberColors[0]
+  
+  if (memberColorCache.has(identifier)) {
+    return memberColorCache.get(identifier)!
+  }
+  
+  // 使用简单的哈希算法生成索引
+  let hash = 0
+  for (let i = 0; i < identifier.length; i++) {
+    hash = ((hash << 5) - hash) + identifier.charCodeAt(i)
+    hash = hash & hash
+  }
+  const colorIndex = Math.abs(hash) % memberColors.length
+  const color = memberColors[colorIndex]
+  memberColorCache.set(identifier, color)
+  return color
+}
 
 function formatAmount(amount: number) {
   return amount.toFixed(2)

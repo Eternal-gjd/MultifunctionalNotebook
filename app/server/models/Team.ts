@@ -7,13 +7,18 @@ export interface ITeamMember {
   joinedAt: Date
 }
 
+export interface IModulePermission {
+  enabled: boolean
+  members: string[]
+}
+
 export interface ITeam extends Document {
   _id: mongoose.Types.ObjectId
   name: string
   inviteCode: string
   inviteCodeExpiresAt: Date
   members: ITeamMember[]
-  modulePermissions: string[]
+  modulePermissions: Record<string, IModulePermission>
   createdAt: Date
   updatedAt: Date
 }
@@ -55,8 +60,8 @@ const TeamSchema = new Schema<ITeam>(
     },
     members: [TeamMemberSchema],
     modulePermissions: {
-      type: [String],
-      default: ['finance', 'notes', 'todos', 'bookmarks', 'snippets']
+      type: Schema.Types.Mixed,
+      default: {}
     }
   },
   {

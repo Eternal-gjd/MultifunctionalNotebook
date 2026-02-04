@@ -8,15 +8,39 @@ export interface TeamMember {
   userEmail?: string
 }
 
+export interface ModulePermission {
+  enabled: boolean
+  members: string[]
+}
+
 export interface Team {
   id: string
   name: string
   inviteCode: string
   inviteCodeExpiresAt: string
   members: TeamMember[]
-  modulePermissions: string[]
+  modulePermissions: Record<string, ModulePermission>
   createdAt: string
   updatedAt: string
+}
+
+// 辅助函数：检查模块是否启用
+export function isModuleEnabled(team: Team, moduleId: string): boolean {
+  // 向后兼容：如果是旧格式数组
+  if (Array.isArray(team.modulePermissions)) {
+    return team.modulePermissions.includes(moduleId)
+  }
+  return team.modulePermissions[moduleId]?.enabled === true
+}
+
+// 辅助函数：检查用户是否有模块访问权限
+export function canAccessModule(team: Team, moduleId: string, userId: string): boolean {
+  // 向后兼容：如果是旧格式数组
+  if (Array.isArray(team.modulePermissions)) {
+    return team.modulePermissions.includes(moduleId)
+  }
+  const perm = team.modulePermissions[moduleId]
+  return perm?.enabled === true && perm?.members?.includes(userId)
 }
 
 export function useTeam() {
@@ -147,8 +171,8 @@ export function useTeam() {
     }
   }
 
-  // 更新模块权限
-  async function updatePermissions(teamId: string, modulePermissions: string[]) {
+  // 更新模块权限（新格式：Record<string, ModulePermission>）
+  async function updatePermissions(teamId: string, modulePermissions: Record<string, ModulePermission>) {
     loading.value = true
     error.value = null
     try {

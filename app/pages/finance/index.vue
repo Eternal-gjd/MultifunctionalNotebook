@@ -36,8 +36,18 @@
     />
 
     <!-- 主内容区域 (推挤式布局) -->
+    <Transition
+      mode="out-in"
+      enter-active-class="transition-all duration-500 ease-out"
+      enter-from-class="opacity-0 translate-x-4"
+      enter-to-class="opacity-100 translate-x-0"
+      leave-active-class="transition-all duration-300 ease-in"
+      leave-from-class="opacity-100 translate-x-0"
+      leave-to-class="opacity-0 -translate-x-4"
+    >
     <div
-      class="space-y-6 animate-fade-in pb-10 transition-all duration-300"
+      :key="selectedMemberId || 'all'"
+      class="space-y-6 pb-10 transition-all duration-300"
       :class="{ 'ml-56': teamMode && memberSidebarOpen }"
     >
     <!-- Header -->
@@ -279,7 +289,7 @@
           </div>
         </div>
         <div class="text-2xl font-bold text-emerald-600">
-          +¥{{ stats.monthly.income.toFixed(2) }}
+          +¥{{ animatedIncome.toFixed(2) }}
         </div>
       </div>
       <div class="card p-6 bg-card rounded-xl border shadow-sm">
@@ -302,7 +312,7 @@
             </svg>
           </div>
         </div>
-        <div class="text-2xl font-bold text-red-600">-¥{{ stats.monthly.expense.toFixed(2) }}</div>
+        <div class="text-2xl font-bold text-red-600">-¥{{ animatedExpense.toFixed(2) }}</div>
       </div>
       <div class="card p-6 bg-card rounded-xl border shadow-sm">
         <div class="flex items-center justify-between pb-2">
@@ -327,7 +337,7 @@
         <div
           :class="`text-2xl font-bold ${stats.monthly.balance >= 0 ? 'text-primary' : 'text-red-600'}`"
         >
-          {{ stats.monthly.balance >= 0 ? '+' : '' }}¥{{ stats.monthly.balance.toFixed(2) }}
+          {{ animatedBalance >= 0 ? '+' : '' }}¥{{ animatedBalance.toFixed(2) }}
         </div>
       </div>
     </div>
@@ -540,6 +550,7 @@
       @use="handleUseTemplate"
     />
   </div>
+  </Transition>
   </div>
 </template>
 
@@ -633,6 +644,18 @@ const stats = ref<any>({
   memberStats: null,
   memberTrend: null
 })
+
+// 数字动画 - 收入
+const incomeValue = computed(() => stats.value.monthly.income)
+const { displayValue: animatedIncome } = useAnimatedNumber(incomeValue, 800)
+
+// 数字动画 - 支出
+const expenseValue = computed(() => stats.value.monthly.expense)
+const { displayValue: animatedExpense } = useAnimatedNumber(expenseValue, 800)
+
+// 数字动画 - 结余
+const balanceValue = computed(() => stats.value.monthly.balance)
+const { displayValue: animatedBalance } = useAnimatedNumber(balanceValue, 800)
 
 const currentCategoryData = computed(() => {
   return categoryChartType.value === 'income'

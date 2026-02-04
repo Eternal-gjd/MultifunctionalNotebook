@@ -35,9 +35,9 @@ export async function checkModuleAccess(
     // 旧格式：检查模块名是否在数组中
     canAccess = team.modulePermissions.includes(moduleId)
   } else {
-    // 新格式：检查模块是否启用且用户在members列表中
+    // 新格式：检查模块是否启用且（用户在members列表中或是创建者）
     const perm = team.modulePermissions?.[moduleId]
-    canAccess = perm?.enabled === true && perm?.members?.includes(userId)
+    canAccess = perm?.enabled === true && (isOwner || perm?.members?.includes(userId))
   }
 
   return { canAccess, team, memberIds, isOwner }

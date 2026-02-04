@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { Transaction, Team, User } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
+import { checkModuleAccess } from '~/server/utils/teamPermissions'
 
 // 获取财务统计数据
 export default defineEventHandler(async (event) => {
@@ -18,15 +19,11 @@ export default defineEventHandler(async (event) => {
   let isTeamMode = false
 
   if (teamMode === 'true') {
-    const team = await (Team as any)
-      .findOne({
-        members: { $elemMatch: { userId: user.id } }
-      })
-      .lean()
+    const accessResult = await checkModuleAccess(user.id, 'finance')
 
-    if (team && team.modulePermissions.includes('finance')) {
+    if (accessResult.canAccess) {
       isTeamMode = true
-      const memberIds = team.members.map((m: any) => m.userId.toString())
+      const memberIds = accessResult.memberIds
 
       // 获取成员信息（用于按成员分组时显示名称）
       if (groupByMember === 'true') {

@@ -198,23 +198,118 @@
           </div>
         </div>
 
-        <!-- 模块权限 -->
+        <!-- 模块权限管理 -->
         <div v-if="isOwner" class="mb-6">
-          <h3 class="text-sm font-medium mb-3">共享模块</h3>
-          <div class="flex flex-wrap gap-2">
-            <button
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-medium">模块权限管理</h3>
+            <span class="text-xs text-muted-foreground">点击模块展开设置成员权限</span>
+          </div>
+
+          <!-- 模块列表 -->
+          <div class="space-y-3">
+            <div
               v-for="mod in allModules"
               :key="mod.id"
-              class="px-3 py-1.5 text-sm rounded-full border transition-colors"
-              :class="
-                team.modulePermissions.includes(mod.id)
-                  ? 'bg-primary/10 border-primary text-primary'
-                  : 'bg-muted border-border text-muted-foreground hover:border-primary/50'
-              "
-              @click="toggleModulePermission(mod.id)"
+              class="border border-border rounded-lg overflow-hidden"
             >
-              {{ mod.name }}
-            </button>
+              <!-- 模块标题栏 -->
+              <div
+                class="flex items-center justify-between p-3 bg-muted/30 cursor-pointer hover:bg-muted/50 transition-colors"
+                @click="toggleModuleExpand(mod.id)"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-2 h-2 rounded-full"
+                    :class="isModuleEnabled(team, mod.id) ? 'bg-green-500' : 'bg-gray-300'"
+                  ></div>
+                  <span class="font-medium">{{ mod.name }}</span>
+                  <span class="text-xs text-muted-foreground">
+                    {{ getModulePermissionCount(mod.id) }} 位成员有权限
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <!-- 模块总开关 -->
+                  <button
+                    class="px-2 py-1 text-xs rounded border transition-colors"
+                    :class="
+                      isModuleEnabled(team, mod.id)
+                        ? 'bg-primary/10 border-primary text-primary'
+                        : 'bg-muted border-border text-muted-foreground'
+                    "
+                    @click.stop="toggleModuleEnabled(mod.id)"
+                  >
+                    {{ isModuleEnabled(team, mod.id) ? '已启用' : '已禁用' }}
+                  </button>
+                  <!-- 展开/收起图标 -->
+                  <svg
+                    class="w-5 h-5 text-muted-foreground transition-transform"
+                    :class="expandedModules.includes(mod.id) ? 'rotate-180' : ''"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- 成员权限列表 -->
+              <div
+                v-if="expandedModules.includes(mod.id)"
+                class="border-t border-border"
+              >
+                <div class="p-3 space-y-2">
+                  <div
+                    v-for="member in team.members"
+                    :key="member.userId"
+                    class="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/30"
+                  >
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground"
+                      >
+                        {{ getMemberInitials(member) }}
+                      </div>
+                      <div>
+                        <p class="text-sm font-medium">{{ member.userName || member.userEmail || '未知用户' }}</p>
+                        <p class="text-xs text-muted-foreground">{{ member.userEmail }}</p>
+                      </div>
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        class="w-4 h-4 rounded border-border text-primary focus:ring-primary"
+                        :checked="isMemberHasModulePermission(mod.id, member.userId)"
+                        :disabled="!isModuleEnabled(team, mod.id) || member.role === 'owner'"
+                        @change="toggleMemberModulePermission(mod.id, member.userId)"
+                      />
+                      <span class="text-sm text-muted-foreground">
+                        {{ member.role === 'owner' ? '创建者(自动)' : '允许访问' }}
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- 快捷操作 -->
+                <div class="px-3 pb-3 flex gap-2">
+                  <button
+                    class="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors"
+                    :disabled="!isModuleEnabled(team, mod.id)"
+                    @click="selectAllMembersForModule(mod.id)"
+                  >
+                    全选
+                  </button>
+                  <button
+                    class="text-xs px-2 py-1 rounded border border-border hover:bg-muted transition-colors"
+                    :disabled="!isModuleEnabled(team, mod.id)"
+                    @click="deselectAllMembersForModule(mod.id)"
+                  >
+                    取消全选
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -307,7 +402,8 @@ const {
   dissolveTeam,
   refreshInviteCode,
   updatePermissions,
-  removeMember
+  removeMember,
+  isModuleEnabled
 } = useTeam()
 
 // 创建团队表单
@@ -331,6 +427,225 @@ const allModules = [
   { id: 'bookmarks', name: '书签' },
   { id: 'snippets', name: '文本片段' }
 ]
+
+// 展开的模块列表
+const expandedModules = ref<string[]>([])
+
+// 切换模块展开状态
+function toggleModuleExpand(moduleId: string) {
+  const index = expandedModules.value.indexOf(moduleId)
+  if (index > -1) {
+    expandedModules.value.splice(index, 1)
+  } else {
+    expandedModules.value.push(moduleId)
+  }
+}
+
+// 获取模块有权限的成员数量
+function getModulePermissionCount(moduleId: string): number {
+  if (!team.value) return 0
+
+  const perm = team.value.modulePermissions[moduleId]
+  if (!perm || !perm.enabled) return 0
+
+  // 创建者自动有权限，加上 members 列表中的成员
+  const ownerIds = team.value.members
+    .filter(m => m.role === 'owner')
+    .map(m => m.userId)
+
+  const memberSet = new Set([...ownerIds, ...(perm.members || [])])
+  return memberSet.size
+}
+
+// 检查成员是否有某个模块的权限
+function isMemberHasModulePermission(moduleId: string, memberId: string): boolean {
+  if (!team.value) return false
+
+  const member = team.value.members.find(m => m.userId === memberId)
+  if (!member) return false
+
+  // 创建者自动有权限
+  if (member.role === 'owner') return true
+
+  const perm = team.value.modulePermissions[moduleId]
+  if (!perm || !perm.enabled) return false
+
+  return perm.members?.includes(memberId) || false
+}
+
+// 切换模块启用状态
+async function toggleModuleEnabled(moduleId: string) {
+  if (!team.value || !isOwner.value) return
+
+  const current = team.value.modulePermissions
+  let newPermissions: Record<string, { enabled: boolean; members: string[] }>
+
+  // 向后兼容：处理旧格式数组
+  if (Array.isArray(current)) {
+    newPermissions = {}
+    for (const mod of allModules) {
+      const isEnabled = current.includes(mod.id)
+      newPermissions[mod.id] = {
+        enabled: mod.id === moduleId ? !isEnabled : isEnabled,
+        members: isEnabled ? team.value.members.map(m => m.userId) : []
+      }
+    }
+  } else {
+    // 新格式：对象
+    newPermissions = { ...current }
+
+    if (newPermissions[moduleId]) {
+      newPermissions[moduleId] = {
+        ...newPermissions[moduleId],
+        enabled: !newPermissions[moduleId].enabled
+      }
+    } else {
+      // 默认启用并给所有成员权限
+      newPermissions[moduleId] = {
+        enabled: true,
+        members: team.value.members.filter(m => m.role !== 'owner').map(m => m.userId)
+      }
+    }
+  }
+
+  // 至少保留一个启用的模块
+  const enabledCount = Object.values(newPermissions).filter(p => p.enabled).length
+  if (enabledCount === 0) {
+    toast.warning('至少需要共享一个模块')
+    return
+  }
+
+  try {
+    await updatePermissions(team.value.id, newPermissions)
+    toast.success('模块状态已更新')
+  } catch (e: any) {
+    toast.error(e.data?.message || '更新失败')
+  }
+}
+
+// 切换成员模块权限
+async function toggleMemberModulePermission(moduleId: string, memberId: string) {
+  if (!team.value || !isOwner.value) return
+
+  const current = team.value.modulePermissions
+  let newPermissions: Record<string, { enabled: boolean; members: string[] }>
+
+  // 向后兼容：处理旧格式数组
+  if (Array.isArray(current)) {
+    newPermissions = {}
+    for (const mod of allModules) {
+      const isEnabled = current.includes(mod.id)
+      newPermissions[mod.id] = {
+        enabled: isEnabled,
+        members: isEnabled ? team.value.members.filter(m => m.role !== 'owner').map(m => m.userId) : []
+      }
+    }
+  } else {
+    newPermissions = { ...current }
+  }
+
+  // 确保模块权限对象存在
+  if (!newPermissions[moduleId]) {
+    newPermissions[moduleId] = { enabled: true, members: [] }
+  }
+
+  const perm = newPermissions[moduleId]
+  const hasPermission = perm.members?.includes(memberId)
+
+  if (hasPermission) {
+    // 移除权限
+    perm.members = perm.members?.filter(id => id !== memberId) || []
+  } else {
+    // 添加权限
+    perm.members = [...(perm.members || []), memberId]
+  }
+
+  try {
+    await updatePermissions(team.value.id, newPermissions)
+    toast.success('成员权限已更新')
+  } catch (e: any) {
+    toast.error(e.data?.message || '更新失败')
+  }
+}
+
+// 为模块选择所有成员
+async function selectAllMembersForModule(moduleId: string) {
+  if (!team.value || !isOwner.value) return
+
+  const current = team.value.modulePermissions
+  let newPermissions: Record<string, { enabled: boolean; members: string[] }>
+
+  // 向后兼容：处理旧格式数组
+  if (Array.isArray(current)) {
+    newPermissions = {}
+    for (const mod of allModules) {
+      const isEnabled = current.includes(mod.id)
+      newPermissions[mod.id] = {
+        enabled: isEnabled,
+        members: isEnabled ? team.value.members.filter(m => m.role !== 'owner').map(m => m.userId) : []
+      }
+    }
+  } else {
+    newPermissions = { ...current }
+  }
+
+  // 确保模块权限对象存在且启用
+  if (!newPermissions[moduleId]) {
+    newPermissions[moduleId] = { enabled: true, members: [] }
+  }
+  newPermissions[moduleId].enabled = true
+
+  // 给所有非创建者成员添加权限
+  const nonOwnerMembers = team.value.members
+    .filter(m => m.role !== 'owner')
+    .map(m => m.userId)
+
+  newPermissions[moduleId].members = nonOwnerMembers
+
+  try {
+    await updatePermissions(team.value.id, newPermissions)
+    toast.success('已给所有成员添加权限')
+  } catch (e: any) {
+    toast.error(e.data?.message || '更新失败')
+  }
+}
+
+// 为模块取消选择所有成员
+async function deselectAllMembersForModule(moduleId: string) {
+  if (!team.value || !isOwner.value) return
+
+  const current = team.value.modulePermissions
+  let newPermissions: Record<string, { enabled: boolean; members: string[] }>
+
+  // 向后兼容：处理旧格式数组
+  if (Array.isArray(current)) {
+    newPermissions = {}
+    for (const mod of allModules) {
+      const isEnabled = current.includes(mod.id)
+      newPermissions[mod.id] = {
+        enabled: isEnabled,
+        members: []
+      }
+    }
+  } else {
+    newPermissions = { ...current }
+  }
+
+  // 确保模块权限对象存在
+  if (!newPermissions[moduleId]) {
+    newPermissions[moduleId] = { enabled: true, members: [] }
+  }
+
+  // 清空成员列表（创建者除外，他们自动有权限）
+  newPermissions[moduleId].members = []
+
+  try {
+    await updatePermissions(team.value.id, newPermissions)
+    toast.success('已移除所有成员权限')
+  } catch (e: any) {
+    toast.error(e.data?.message || '更新失败')
+  }
+}
 
 // 当前用户是否是创建者
 const isOwner = computed(() => {
@@ -434,29 +749,6 @@ async function handleRefreshInviteCode() {
     toast.error(e.data?.message || '刷新失败')
   } finally {
     refreshLoading.value = false
-  }
-}
-
-// 切换模块权限
-async function toggleModulePermission(moduleId: string) {
-  if (!team.value || !isOwner.value) return
-
-  const current = team.value.modulePermissions
-  const newPermissions = current.includes(moduleId)
-    ? current.filter((m) => m !== moduleId)
-    : [...current, moduleId]
-
-  // 至少保留一个模块
-  if (newPermissions.length === 0) {
-    toast.warning('至少需要共享一个模块')
-    return
-  }
-
-  try {
-    await updatePermissions(team.value.id, newPermissions)
-    toast.success('权限已更新')
-  } catch (e: any) {
-    toast.error(e.data?.message || '更新失败')
   }
 }
 

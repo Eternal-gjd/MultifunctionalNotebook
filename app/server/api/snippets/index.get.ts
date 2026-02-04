@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { Snippet, Team, User } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
+import { checkModuleAccess } from '~/server/utils/teamPermissions'
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
@@ -15,14 +16,10 @@ export default defineEventHandler(async (event) => {
   let userMap: Record<string, string> = { [user.id]: user.name }
 
   if (teamMode) {
-    const team = await (Team as any)
-      .findOne({
-        members: { $elemMatch: { userId: user.id } }
-      })
-      .lean()
+    const accessResult = await checkModuleAccess(user.id, 'snippets')
 
-    if (team && team.modulePermissions.includes('snippets')) {
-      const memberIds = team.members.map((m: any) => m.userId.toString())
+    if (accessResult.canAccess) {
+      const memberIds = accessResult.memberIds
       filter.userId = { $in: memberIds }
 
       const memberObjectIds = memberIds.map((id: string) => new mongoose.Types.ObjectId(id))

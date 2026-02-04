@@ -224,6 +224,7 @@ export function useTeam() {
     dissolveTeam,
     refreshInviteCode,
     updatePermissions,
-    removeMember
+    removeMember,
+    isModuleEnabled
   }
 }

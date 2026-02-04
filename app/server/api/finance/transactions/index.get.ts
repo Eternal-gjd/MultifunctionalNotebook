@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import { Transaction, Team, User, type ITransaction } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
+import { checkModuleAccess } from '~/server/utils/teamPermissions'
 
 // 获取交易记录列表
 export default defineEventHandler(async (event) => {
@@ -27,14 +28,10 @@ export default defineEventHandler(async (event) => {
   let statsUserMatch: any = userObjectId
 
   if (teamMode) {
-    const team = await (Team as any)
-      .findOne({
-        members: { $elemMatch: { userId: user.id } }
-      })
-      .lean()
+    const accessResult = await checkModuleAccess(user.id, 'finance')
 
-    if (team && team.modulePermissions.includes('finance')) {
-      const memberIds = team.members.map((m: any) => m.userId.toString())
+    if (accessResult.canAccess) {
+      const memberIds = accessResult.memberIds
       // 预先转换 ObjectId，避免重复转换
       const memberObjectIds = memberIds.map((id: string) => new mongoose.Types.ObjectId(id))
 

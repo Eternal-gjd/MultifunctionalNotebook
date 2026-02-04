@@ -1,5 +1,6 @@
 import { Note, Team, User } from '~/server/models'
 import { requireAuth } from '~/server/utils/auth'
+import { checkModuleAccess } from '~/server/utils/teamPermissions'
 
 export default defineEventHandler(async (event) => {
   const user = await requireAuth(event)
@@ -15,14 +16,10 @@ export default defineEventHandler(async (event) => {
   let categoryFilter: any = { userId: user.id }
 
   if (teamMode) {
-    const team = await (Team as any)
-      .findOne({
-        members: { $elemMatch: { userId: user.id } }
-      })
-      .lean()
+    const accessResult = await checkModuleAccess(user.id, 'notes')
 
-    if (team && team.modulePermissions.includes('notes')) {
-      const memberIds = team.members.map((m: any) => m.userId.toString())
+    if (accessResult.canAccess) {
+      const memberIds = accessResult.memberIds
       filter.userId = { $in: memberIds }
       categoryFilter = { userId: { $in: memberIds } }
 

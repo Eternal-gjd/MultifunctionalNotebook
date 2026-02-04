@@ -1,5 +1,45 @@
 <template>
-  <div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="relative">
+    <!-- 侧边栏切换按钮 (团队模式下显示) -->
+    <button
+      v-if="teamMode && team"
+      class="fixed top-1/2 -translate-y-1/2 z-40 bg-primary text-primary-foreground p-2 rounded-r-lg shadow-lg hover:bg-primary/90 transition-all duration-300"
+      :style="{ left: memberSidebarOpen ? 'calc(16rem + 14rem)' : '16rem' }"
+      @click="memberSidebarOpen = !memberSidebarOpen"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="transition-transform"
+        :class="{ 'rotate-180': memberSidebarOpen }"
+      >
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- 成员过滤侧边栏 -->
+    <FinanceMemberSidebar
+      v-if="teamMode && team"
+      :members="team.members"
+      :selected-id="selectedMemberId"
+      :is-open="memberSidebarOpen"
+      :loading="teamLoading"
+      @select="handleMemberSelect"
+      @close="memberSidebarOpen = false"
+    />
+
+    <!-- 主内容区域 (推挤式布局) -->
+    <div
+      class="max-w-6xl mx-auto px-4 py-8 transition-all duration-300"
+      :class="{ 'ml-56': teamMode && memberSidebarOpen }"
+    >
     <!-- Header -->
     <div class="mb-8">
       <h1
@@ -417,6 +457,7 @@
       </div>
     </Teleport>
   </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -428,6 +469,13 @@ definePageMeta({
 
 // 获取团队模式状态
 const teamMode = inject<Ref<boolean>>('teamMode', ref(false))
+
+// 成员过滤状态
+const memberSidebarOpen = ref(false)
+const selectedMemberId = ref<string | null>(null)
+
+// 获取团队信息
+const { team, loading: teamLoading, fetchMyTeam } = useTeam()
 
 interface BookmarkItem {
   id: string
@@ -442,6 +490,8 @@ interface BookmarkItem {
   lastVisitedAt?: string
   createdAt: string
   updatedAt: string
+  ownerId?: string
+  ownerName?: string
 }
 
 const loading = ref(true)
@@ -503,26 +553,53 @@ function formatUrl(url: string) {
 async function fetchBookmarks() {
   loading.value = true
   try {
+    // 构建成员筛选参数（防御性检查：确保 team 存在）
+    const memberFilter =
+      teamMode.value && team.value && selectedMemberId.value ? selectedMemberId.value : undefined
+
     const data = (await ($fetch as any)('/api/bookmarks', {
       query: {
         category: selectedCategory.value,
         search: searchQuery.value || undefined,
-        teamMode: teamMode.value ? 'true' : undefined
+        teamMode: teamMode.value ? 'true' : undefined,
+        filterByUserId: memberFilter
       }
     })) as { bookmarks: BookmarkItem[]; categories: string[] }
     bookmarks.value = data.bookmarks
     categories.value = data.categories
-  } catch (error) {
+  } catch (error: any) {
     console.error('获取书签失败:', error)
+    // 如果是 403 错误且在筛选特定成员，重置筛选状态
+    if (error.statusCode === 403 && selectedMemberId.value) {
+      selectedMemberId.value = null
+      toast.warning('该成员已不在团队中，已切换到全部成员视图')
+      // 重新获取成员列表和数据
+      await fetchMyTeam()
+      return fetchBookmarks()
+    }
   } finally {
     loading.value = false
   }
 }
 
 // 监听团队模式变化
-watch(teamMode, () => {
+watch(teamMode, async (newVal) => {
+  if (newVal) {
+    // 团队模式开启，等待成员列表加载完成
+    await fetchMyTeam()
+  } else {
+    // 团队模式关闭，重置成员过滤状态
+    memberSidebarOpen.value = false
+    selectedMemberId.value = null
+  }
   fetchBookmarks()
 })
+
+// 处理成员选择
+function handleMemberSelect(memberId: string | null) {
+  selectedMemberId.value = memberId
+  fetchBookmarks()
+}
 
 async function fetchAndAdd() {
   if (!newUrl.value) return
@@ -720,6 +797,10 @@ watch([selectedCategory, searchQuery], () => {
 
 onMounted(() => {
   fetchBookmarks()
+  // 团队模式时获取成员列表
+  if (teamMode.value) {
+    fetchMyTeam()
+  }
 })
 </script>
 

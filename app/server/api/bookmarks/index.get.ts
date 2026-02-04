@@ -9,6 +9,7 @@ export default defineEventHandler(async (event) => {
   const category = query.category as string | undefined
   const search = query.search as string | undefined
   const teamMode = query.teamMode === 'true'
+  const filterByUserId = query.filterByUserId as string | undefined
 
   const filter: any = { userId: user.id }
   let userMap: Record<string, string> = { [user.id]: user.name }
@@ -33,6 +34,16 @@ export default defineEventHandler(async (event) => {
         acc[u._id.toString()] = u.name
         return acc
       }, {})
+
+      // 如果指定了筛选特定成员，验证该成员是否在团队中
+      if (filterByUserId) {
+        const isMemberInTeam = memberIds.includes(filterByUserId)
+        if (isMemberInTeam) {
+          filter.userId = filterByUserId
+        } else {
+          throw createError({ statusCode: 403, message: '该成员不在团队中' })
+        }
+      }
     }
   }
 

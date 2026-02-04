@@ -35,162 +35,127 @@
       @close="memberSidebarOpen = false"
     />
 
-    <!-- Header -->
-    <div
-      class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 py-4 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-10 transition-all duration-300"
-      :class="{ 'ml-56': teamMode && memberSidebarOpen }"
-    >
-      <div>
-        <h1
-          class="text-2xl font-bold tracking-tight bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent"
-        >
-          书签收藏
-        </h1>
-        <p class="text-muted-foreground text-sm mt-0.5">收藏和管理您喜爱的网站</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button
-          class="btn-secondary hover:bg-muted/80 transition-all duration-300"
-          :disabled="bookmarks.length === 0"
-          @click="exportBookmarks"
-        >
-          <svg
-            class="w-4 h-4 mr-2"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          导出
-        </button>
-        <button
-          class="btn-secondary hover:bg-muted/80 transition-all duration-300"
-          @click="triggerImport"
-        >
-          <svg
-            class="w-4 h-4 mr-2"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
-          导入
-        </button>
-        <input
-          ref="fileInput"
-          type="file"
-          accept=".json"
-          class="hidden"
-          @change="handleFileImport"
-        />
-      </div>
-    </div>
-
     <!-- Main Content -->
     <div
-      class="flex-1 overflow-auto p-6 transition-all duration-300"
+      class="flex-1 overflow-auto transition-all duration-300"
       :class="{ 'ml-56': teamMode && memberSidebarOpen }"
     >
-      <!-- Add URL Input -->
-      <div class="max-w-3xl mx-auto mb-8">
-        <div class="flex flex-col sm:flex-row gap-3">
-          <div class="relative flex-1 group">
-            <input
-              v-model="newUrl"
-              type="url"
-              class="input w-full pl-11 pr-4 py-3 text-base bg-background/50 border-border/50 focus:bg-background focus:border-pink-500 transition-all"
-              placeholder="粘贴网址自动获取信息..."
-              @keyup.enter="fetchAndAdd"
-            />
-            <svg
-              class="w-5 h-5 absolute left-3.5 top-3.5 text-muted-foreground group-focus-within:text-pink-500 transition-colors"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-            </svg>
+      <!-- Header - 专业简洁设计 -->
+      <div class="px-6 py-5 border-b border-border bg-card">
+        <div class="max-w-6xl mx-auto">
+          <!-- 第一行：标题 + 操作按钮 -->
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h1 class="text-2xl font-semibold text-foreground">书签收藏</h1>
+              <p class="text-sm text-muted-foreground mt-0.5">收藏和管理您喜爱的网站</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                :disabled="bookmarks.length === 0"
+                @click="exportBookmarks"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                导出
+              </button>
+              <button
+                class="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+                @click="triggerImport"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                导入
+              </button>
+              <input
+                ref="fileInput"
+                type="file"
+                accept=".json"
+                class="hidden"
+                @change="handleFileImport"
+              />
+            </div>
           </div>
-          <button
-            class="btn-primary bg-gradient-to-r from-pink-600 to-rose-600 hover:shadow-lg hover:shadow-pink-500/20 hover:-translate-y-0.5 transition-all duration-300 border-none px-6 whitespace-nowrap"
-            :disabled="fetchingMeta || !newUrl"
-            @click="fetchAndAdd"
-          >
-            <svg
-              v-if="fetchingMeta"
-              class="w-4 h-4 mr-2 animate-spin"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
+
+          <!-- 第二行：添加书签输入框 -->
+          <div class="flex gap-3 mb-5">
+            <div class="relative flex-1 max-w-2xl">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+              </div>
+              <input
+                v-model="newUrl"
+                type="url"
+                class="block w-full pl-10 pr-3 py-2.5 bg-background border border-input rounded-lg text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 transition-all"
+                placeholder="粘贴网址自动获取信息..."
+                @keyup.enter="fetchAndAdd"
+              />
+            </div>
+            <button
+              class="inline-flex items-center gap-2 px-4 py-2.5 bg-pink-600 hover:bg-pink-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              :disabled="fetchingMeta || !newUrl"
+              @click="fetchAndAdd"
             >
-              <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="32"></circle>
-            </svg>
-            <svg
-              v-else
-              class="w-4 h-4 mr-2"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            {{ fetchingMeta ? '获取中...' : '添加书签' }}
-          </button>
+              <svg v-if="fetchingMeta" class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-dashoffset="32"/>
+              </svg>
+              <svg v-else class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              {{ fetchingMeta ? '获取中...' : '添加书签' }}
+            </button>
+          </div>
+
+          <!-- 第三行：筛选和统计 -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <select
+                v-model="selectedCategory"
+                class="h-9 px-3 text-sm bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 transition-all cursor-pointer"
+              >
+                <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+              </select>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <svg class="h-4 w-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                  </svg>
+                </div>
+                <input
+                  v-model="searchQuery"
+                  type="text"
+                  class="block w-64 pl-9 pr-3 py-2 bg-background border border-input rounded-lg text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 transition-all"
+                  placeholder="搜索书签..."
+                />
+              </div>
+            </div>
+            <div class="text-sm text-muted-foreground">
+              共 <span class="font-medium text-foreground">{{ filteredBookmarks.length }}</span> 个书签
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Toolbar -->
-      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row gap-4 mb-6">
-        <div class="flex-1 flex gap-3">
-          <select
-            v-model="selectedCategory"
-            class="input w-40 bg-background/50 border-border/50 text-sm focus:border-pink-500"
-          >
-            <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
-          </select>
-          <div class="relative flex-1 group max-w-md">
-            <input
-              v-model="searchQuery"
-              type="text"
-              class="input w-full pl-10 pr-4 py-2 text-sm bg-background/50 border-border/50 focus:bg-background focus:border-pink-500 transition-all"
-              placeholder="搜索书签..."
-            />
-            <svg
-              class="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground group-focus-within:text-pink-500 transition-colors"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.35-4.35"></path>
-            </svg>
-          </div>
-        </div>
-        <div class="text-sm text-muted-foreground flex items-center">
-          共 {{ filteredBookmarks.length }} 个书签
-        </div>
-      </div>
+      <!-- 查询结果区域 - 书签列表 -->
+      <div class="p-6">
 
-      <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-16">
-        <div
-          class="animate-spin rounded-full h-10 w-10 border-2 border-pink-500 border-t-transparent"
-        ></div>
-      </div>
+        <!-- Loading -->
+        <div v-if="loading" class="flex justify-center py-16">
+          <div
+            class="animate-spin rounded-full h-10 w-10 border-2 border-pink-500 border-t-transparent"
+          ></div>
+        </div>
 
       <!-- Bookmarks grid -->
       <div
@@ -435,6 +400,7 @@
           </div>
         </div>
       </Teleport>
+      </div>
     </div>
   </div>
 </template>
